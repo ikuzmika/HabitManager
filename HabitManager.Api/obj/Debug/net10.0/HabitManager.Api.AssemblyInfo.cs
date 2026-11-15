@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HabitManager.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+690f5ccc2da7eabf873d9347a292bf5bcf30a375")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+df4295c695588b599425b23fe06180e0fa201dee")]
 [assembly: System.Reflection.AssemblyProductAttribute("HabitManager.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HabitManager.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
