@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HabitManager.DataModels")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0f7b20b5cf6979bc151155c3a749addd967afef4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+690f5ccc2da7eabf873d9347a292bf5bcf30a375")]
 [assembly: System.Reflection.AssemblyProductAttribute("HabitManager.DataModels")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HabitManager.DataModels")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

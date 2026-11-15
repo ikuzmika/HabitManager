@@ -7,4 +7,5 @@
   <Project Path="HabitManager.Domain/HabitManager.Domain.csproj" />
   <Project Path="HabitManager.Infrastructure/HabitManager.Infrastructure.csproj" />
   <Project Path="HabitManager.TestData/HabitManager.TestData.csproj" />
+  <Project Path="HabitManager.Web/HabitManager.Web.csproj" />
 </Solution>
