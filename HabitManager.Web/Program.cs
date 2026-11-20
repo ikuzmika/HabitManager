@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using HabitManager.Web.Data;
+using HabitManager.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,14 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddHttpClient<HabitApiClient>(client =>
+{
+    var baseUrl = builder.Configuration["HabitApi:BaseUrl"]
+                  ?? throw new InvalidOperationException("The HabitApi:BaseUrl address has not been specified.");
+
+    client.BaseAddress = new Uri(baseUrl);
+});
 
 var app = builder.Build();
 

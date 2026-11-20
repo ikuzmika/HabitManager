@@ -75,3 +75,16 @@ Content-Type: application/json
 
 ### Pieprasīt neesošu ieradumu
 GET {{baseUrl}}/api/habits/00000000-0000-0000-0000-000000000000
+
+###Ieiet ar jau reģistrētu lietotāju
+POST https://localhost:7248/api/auth/login?useCookies=false
+Content-Type: application/json
+
+{
+  "email": "namee@example.com",
+  "password": "1zxcvbnM,"
+}
+
+###
+GET https://localhost:7248/api/habits
+Authorization: Bearer CfDJ8FMzGBHhHD5BhHdOBsFkh8wYBxqtKB9pkgm-1Z38iplF6UaF3c_KlmvOum9Mc9UYP3X4F3JtfWH58_eYWixa4OLfuZbTix7pMFc93nDwHS2aStsiMMGb8E8qiipygdm1jArD5XuimWBrpFfM9QMjgB2XwRH-XXCAs96fHerp9ggKPryxKO6swVSHlp71qJGqfrleGliCA-iRoJIY9gRVoBBY_MMKAMmQJJrGFaTyCvuZvTyMXzwo5Jt2eVd_yvM3c9OibYhmCFYs9HL564Plj_FoderQO_BF1s6YJzAtC_9jes50AdBY6XgUBj1gf8Kg1eTmKVMelpfrMUleU-krJkSNdnfZdejFbuV6YwnMA8ymD9R7wkGZ-oi30cWNcy08HNi75xTVDewywEwDKVUccuIcXt0DUnnDUZcn7WTwI3PghnqGqmKSegk6MKFQW10tA_UiBwm1CrFGspz4-GwEKXRNbQ5NgVw4zAlMCJG2deP9aaNADXz1QTENu0Pn0_hF9H4KBb2JUXYGflPY2KhE9rO0BJKbAiSe_YN2o6vjwhkM_ek-0enrhuRkEtResJMVUyrEyPmQzg3SvQN-ckXYc5rbabOjW6zI0duW3nctRapgpVOKtn1yHQHXyfKlTRMeq_gJG8QMZSLU0POrPNb2NKFa3FOanTODLpkHBffXCUONe86NBBycqi7WcnQcvftNKQ

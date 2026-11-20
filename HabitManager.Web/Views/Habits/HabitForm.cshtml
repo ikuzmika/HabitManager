@@ -1,0 +1,75 @@
+﻿@model HabitManager.Web.Models.HabitFormModel
+
+@{
+    var isEditing = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
+    ViewData["Title"] = isEditing ? "Edit habit" : "Create habit";
+
+    DayOfWeek[] weekdays =
+    [
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,
+        DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday,
+        DayOfWeek.Sunday
+    ];
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="@(isEditing ? "Edit" : "Create")"
+      asp-route-id="@(isEditing ? ViewContext.RouteData.Values["id"] : null)"
+      method="post">
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Habit name</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Description (optional)</label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="IsDaily" class="form-label">How often?</label>
+        <select asp-for="IsDaily" class="form-select" id="frequency">
+            <option value="true">Every day</option>
+            <option value="false">Selected days</option>
+        </select>
+    </div>
+
+    <fieldset id="weekdays" class="mb-3">
+        <legend class="fs-6">Choose days</legend>
+
+        @foreach (var day in weekdays)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox"
+                       id="day-@day" name="Days" value="@day"
+                       checked="@Model.Days.Contains(day)" />
+                <label class="form-check-label" for="day-@day">@day</label>
+            </div>
+        }
+
+        <span asp-validation-for="Days" class="text-danger"></span>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary">
+        @(isEditing ? "Save changes" : "Create habit")
+    </button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>
+        const frequency = document.getElementById("frequency");
+        const weekdays = document.getElementById("weekdays");
+
+        function updateSchedule() {
+            weekdays.hidden = frequency.value === "true";
+            weekdays.disabled = weekdays.hidden;
+        }
+
+        frequency.addEventListener("change", updateSchedule);
+        updateSchedule();
+    </script>
+}

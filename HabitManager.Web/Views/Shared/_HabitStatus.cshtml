@@ -1,0 +1,14 @@
+﻿@model HabitManager.DataModels.HabitDto
+
+<span class="badge @(Model.IsArchived ? "text-bg-secondary" : "text-bg-primary")">
+    @(Model.IsArchived ? "Archived" : "Active")
+</span>
+
+@{
+    var dates = string.Join(",", Model.Completions
+        .Select(c => c.Date.ToString("yyyy-MM-dd")));
+}
+
+<span class="badge text-bg-light" data-habit-completions="@dates">
+    Checking today…
+</span>

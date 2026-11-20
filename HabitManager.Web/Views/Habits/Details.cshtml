@@ -1,0 +1,83 @@
+﻿@model HabitManager.DataModels.HabitDto
+
+@{
+    ViewData["Title"] = "Habit details";
+}
+
+<h1>Habit details</h1>
+
+@{
+    var loadError = ViewData["Error"] as string;
+    var actionError = TempData["Error"] as string;
+    var errorMessage = loadError ?? actionError;
+}
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+else if (TempData["Success"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+@if (loadError is null)
+{
+    <h2 class="h4">@Model.Name</h2>
+    @await Html.PartialAsync("_HabitStatus", Model)
+
+    <dl>
+        <dt>Description</dt>
+        <dd>
+            @(string.IsNullOrWhiteSpace(Model.Description)
+                ? "No description provided."
+                : Model.Description)
+        </dd>
+        <dt>Schedule</dt>
+        <dd>
+            @(Model.Schedule.IsDaily
+                ? "Every day"
+                : string.Join(", ", Model.Schedule.Days
+                    .OrderBy(day => ((int)day + 6) % 7)))
+        </dd>
+    </dl>
+    <a asp-action="Edit" asp-route-id="@Model.Id"
+       class="btn btn-primary mb-3">Edit habit</a>
+    
+    @if (!Model.IsArchived)
+    {
+        <form asp-action="CompleteToday" asp-route-id="@Model.Id"
+              method="post" class="d-inline" id="complete-today-form">
+            <input type="hidden" name="date" />
+            <button type="submit" class="btn btn-success mb-3">
+                Mark as completed today
+            </button>
+        </form>
+    
+        <form asp-action="Archive" asp-route-id="@Model.Id" method="post"
+              class="d-inline"
+              onsubmit="return confirm('Archive this habit?');">
+            <button type="submit" class="btn btn-outline-danger mb-3">
+                Archive habit
+            </button>
+        </form>
+    }
+    
+}
+
+<a asp-action="Index">Back to my habits</a>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById("complete-today-form");
+
+        form?.addEventListener("submit", () => {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+
+            form.elements.namedItem("date").value = `${year}-${month}-${day}`;
+        });
+    </script>
+}

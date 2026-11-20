@@ -1,16 +1,20 @@
-﻿using HabitManager.Api.Mapping;
+﻿using System.Security.Claims;
+using HabitManager.Api.Mapping;
 using HabitManager.Application.Services;
 using HabitManager.DataModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HabitManager.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/habits")]
 public class HabitsController : ControllerBase
 {
-    // Pagaidu lietotājs līdz autentifikācijas ieviešanai.
-    private const string CurrentUserId = "demo-user-1";
+    private string CurrentUserId =>
+        User.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? throw new InvalidOperationException("User ID is not available.");
 
     private readonly HabitApplicationService _service;
 

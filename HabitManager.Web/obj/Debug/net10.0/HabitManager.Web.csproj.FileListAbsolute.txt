@@ -225,7 +225,6 @@ C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\com
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\yfc7ypekbg-{0}-mlv21k5csn-mlv21k5csn.gz
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\swhr5n9ioo-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\3ui4nkpnk3-{0}-61n19gt1b8-61n19gt1b8.gz
-C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\czec87sf3z-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\ze6iv8gts5-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\dligdqaq1t-{0}-c2jlpeoesf-c2jlpeoesf.gz
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\u2mu4etuzg-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -300,3 +299,4 @@ C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\Hab
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\ref\HabitManager.Web.dll
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\bin\Debug\net10.0\System.Security.Cryptography.Pkcs.dll
 C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\bin\Debug\net10.0\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll
+C:\Users\ikuzm\RiderProjects\HabitManager\HabitManager.Web\obj\Debug\net10.0\compressed\czec87sf3z-{0}-9k63jezpi3-9k63jezpi3.gz
