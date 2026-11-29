@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HabitManager.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1a6746802bd20e60fddef6d55448842f9dfdb69b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+933507cb7a0573ee8e29fd0baebb772df6e83e19")]
 [assembly: System.Reflection.AssemblyProductAttribute("HabitManager.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HabitManager.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

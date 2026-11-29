@@ -23,19 +23,16 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(new AppShell());
+        return new Window(new LoginPage());
     }
 
     private static readonly HttpClient ApiHttpClient = new()
     {
-    #if ANDROID && DEBUG
-        BaseAddress = new Uri("http://10.0.2.2:5295/"),
-    #else
         BaseAddress = new Uri("https://localhost:7248/"),
-    #endif
         Timeout = TimeSpan.FromSeconds(15)
     };
 
-    public static HabitService HabitService { get; } =
-        new HabitService(new HabitApiClient(ApiHttpClient));
+    public static HabitApiClient ApiClient { get; } = new(ApiHttpClient);
+
+    public static HabitService HabitService { get; } = new(ApiClient);
 }

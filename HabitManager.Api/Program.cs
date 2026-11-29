@@ -2,6 +2,7 @@ using HabitManager.Api.Data;
 using HabitManager.Api.ErrorHandling;
 using HabitManager.Application.Interfaces;
 using HabitManager.Application.Services;
+using HabitManager.Infrastructure.Identity;
 using HabitManager.Infrastructure.Persistence;
 using HabitManager.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
@@ -29,7 +30,7 @@ builder.Services.AddDbContext<ApiIdentityDbContext>(options =>
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddIdentityApiEndpoints<IdentityUser>(options =>
+builder.Services.AddIdentityApiEndpoints<ApplicationUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
         options.SignIn.RequireConfirmedAccount = false;
@@ -56,7 +57,7 @@ if (!app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>();
+app.MapGroup("/api/auth").MapIdentityApi<ApplicationUser>();
 
 app.MapControllers();
 

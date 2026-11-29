@@ -4,24 +4,24 @@
 
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Pieslēgties";
+    ViewData["Title"] = "Login";
 }
 
-<h1>Pieslēgties</h1>
+<h1>Login</h1>
 
 <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
     <div asp-validation-summary="All" class="text-danger"></div>
 
     <div class="mb-3">
-        <label asp-for="Email" class="form-label">E-pasts</label>
+        <label asp-for="Email" class="form-label">Email</label>
         <input asp-for="Email" class="form-control" autocomplete="username" />
     </div>
 
     <div class="mb-3">
-        <label asp-for="Password" class="form-label">Parole</label>
+        <label asp-for="Password" class="form-label">Password</label>
         <input asp-for="Password" class="form-control"
                autocomplete="current-password" />
     </div>
 
-    <button type="submit" class="btn btn-primary">Pieslēgties</button>
+    <button type="submit" class="btn btn-primary">Sign in</button>
 </form>

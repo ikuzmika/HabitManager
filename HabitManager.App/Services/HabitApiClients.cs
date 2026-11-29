@@ -1,4 +1,6 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using HabitManager.DataModels;
 
@@ -7,10 +9,85 @@ namespace HabitManager.App.Services;
 public class HabitApiClient
 {
     private readonly HttpClient _httpClient;
+    
+    public string? CurrentNickname { get; private set; }
 
     public HabitApiClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
+    }
+    
+    private sealed record LoginResponse(string AccessToken);
+
+    public async Task LoginAsync(string email, string password)
+    {
+        if (_httpClient.BaseAddress?.Scheme != Uri.UriSchemeHttps)
+        {
+            throw new InvalidOperationException(
+                "Sign-in requires a secure HTTPS connection to the API.");
+        }
+
+        // Start a new session without reusing the previous account's token.
+        _httpClient.DefaultRequestHeaders.Authorization = null;
+        CurrentNickname = null;
+
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                "api/auth/login?useCookies=false",
+                new { email = email.Trim(), password });
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                throw new InvalidOperationException(
+                    "Sign-in failed. Check your email and password.");
+            }
+
+            await EnsureSuccessAsync(response);
+
+            var login = await response.Content.ReadFromJsonAsync<LoginResponse>();
+
+            if (string.IsNullOrWhiteSpace(login?.AccessToken))
+            {
+                throw new InvalidOperationException(
+                    "The server did not return an access token.");
+            }
+
+            var authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
+
+            using var profileRequest = new HttpRequestMessage(HttpMethod.Get, "api/profile/me");
+            profileRequest.Headers.Authorization = authorization;
+
+            using var profileResponse = await _httpClient.SendAsync(profileRequest);
+            await EnsureSuccessAsync(profileResponse);
+
+            var profile = await profileResponse.Content.ReadFromJsonAsync<UserProfileDto>()
+                          ?? throw new InvalidOperationException("The server returned an empty profile.");
+
+            CurrentNickname = profile.Nickname?.Trim();
+            _httpClient.DefaultRequestHeaders.Authorization = authorization;
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new InvalidOperationException(
+                "Cannot connect securely to the API. Check the server address and connection.",
+                ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new InvalidOperationException(
+                "The server did not respond in time. Please try again.", ex);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException(
+                "The server returned an invalid sign-in response.", ex);
+        }
+    }
+
+    public void Logout()
+    {
+        _httpClient.DefaultRequestHeaders.Authorization = null;
     }
 
     public async Task<List<HabitDto>> GetAllAsync()
@@ -85,6 +162,12 @@ public class HabitApiClient
         if (response.IsSuccessStatusCode)
         {
             return;
+        }
+        
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            throw new InvalidOperationException(
+                "Please sign in to access your habits.");
         }
 
         string message =

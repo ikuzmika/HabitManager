@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using HabitManager.Infrastructure.Identity;
 using HabitManager.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -11,8 +12,8 @@ namespace HabitManager.Web.Areas.Identity.Pages.Account;
 [AllowAnonymous]
 public class LoginModel(
     HabitApiClient api,
-    UserManager<IdentityUser> users,
-    SignInManager<IdentityUser> signIn) : PageModel
+    UserManager<ApplicationUser> users,
+    SignInManager<ApplicationUser> signIn) : PageModel
 {
     [BindProperty, Required, EmailAddress]
     public string Email { get; set; } = "";

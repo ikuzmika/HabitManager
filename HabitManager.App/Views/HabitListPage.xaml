@@ -28,8 +28,8 @@
             RowSpacing="12">
 
             <Label
-                x:Name="HeaderTitle"
-                Text="demo-user-1 habits"
+                x:Name="HabitsHeading"
+                Text= "My habits"
                 FontSize="26"
                 FontAttributes="Bold"
                 VerticalOptions="Center" />

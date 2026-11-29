@@ -1,10 +1,18 @@
 ﻿@model List<HabitManager.DataModels.HabitDto>
+@using HabitManager.Infrastructure.Identity
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 
 @{
-    ViewData["Title"] = "My Habits";
+    var currentUser = await UserManager.GetUserAsync(User);
+    var nickname = currentUser?.Nickname?.Trim();
+
+    ViewData["Title"] = string.IsNullOrWhiteSpace(nickname)
+        ? "My habits"
+        : $"{nickname}'s habits";
 }
 
-<h1>My habits</h1>
+<h1>@ViewData["Title"]</h1>
 @if (TempData["Success"] is string message)
 {
     <div class="alert alert-success" role="status">@message</div>

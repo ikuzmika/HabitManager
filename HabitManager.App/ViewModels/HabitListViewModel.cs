@@ -31,7 +31,7 @@ public class HabitListViewModel : INotifyPropertyChanged
 
         foreach (Habit habit in _habitService.Habits)
         {
-            if (habit is { UserId: "demo-user-1", Status: HabitStatus.Active })
+            if (habit is { Status: HabitStatus.Active })
             {
                 HabitListItemViewModel item =
                     new HabitListItemViewModel(habit);

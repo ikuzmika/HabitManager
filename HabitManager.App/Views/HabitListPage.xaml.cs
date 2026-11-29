@@ -46,6 +46,12 @@ public partial class HabitListPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        
+        var nickname = App.ApiClient.CurrentNickname;
+
+        HabitsHeading.Text = string.IsNullOrWhiteSpace(nickname)
+            ? "My habits"
+            : $"{nickname}'s habits";
 
         if (_isLoading)
         {
@@ -97,7 +103,7 @@ public partial class HabitListPage : ContentPage
     private void OnPageLayoutSizeChanged(object? sender, EventArgs e)
     {
         if (HeaderGrid == null ||
-            HeaderTitle == null ||
+            HabitsHeading == null ||
             HeaderActions == null ||
             HabitsGridLayout == null)
         {
@@ -123,7 +129,7 @@ public partial class HabitListPage : ContentPage
         
         if (availableWidth < 600)
         {
-            Grid.SetColumnSpan(HeaderTitle, 2);
+            Grid.SetColumnSpan(HabitsHeading, 2);
 
             Grid.SetRow(HeaderActions, 1);
             Grid.SetColumn(HeaderActions, 0);
@@ -131,7 +137,7 @@ public partial class HabitListPage : ContentPage
         }
         else
         {
-            Grid.SetColumnSpan(HeaderTitle, 1);
+            Grid.SetColumnSpan(HabitsHeading, 1);
 
             Grid.SetRow(HeaderActions, 0);
             Grid.SetColumn(HeaderActions, 1);

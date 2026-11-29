@@ -1,0 +1,16 @@
+﻿@page
+@model HabitManager.Web.Areas.Identity.Pages.Account.ProfileModel
+
+@{
+    ViewData["Title"] = "My profile";
+}
+
+<h1>My profile</h1>
+
+<dl>
+    <dt>Nickname</dt>
+    <dd>@(string.IsNullOrWhiteSpace(Model.Nickname) ? "Not set" : Model.Nickname)</dd>
+
+    <dt>Email</dt>
+    <dd>@Model.Email</dd>
+</dl>

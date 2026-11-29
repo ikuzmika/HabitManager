@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--Tas ļauj uzticēties konkrētajam sertifikātam atkļūdošanas laikā, saglabājot HTTPS sertifikātu pārbaudi-->
+
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="@raw/dev_localhost" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
