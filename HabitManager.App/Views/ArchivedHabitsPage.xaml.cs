@@ -16,6 +16,11 @@ public partial class ArchivedHabitsPage : ContentPage
             App.HabitService);
 
         BindingContext = _viewModel;
+        
+        OfflineStatusBar.Attach(this, App.HabitService, () =>
+        {
+            if (BindingContext is ArchivedHabitsViewModel vm) vm.Refresh();
+        });
     }
 
     protected override async void OnAppearing()

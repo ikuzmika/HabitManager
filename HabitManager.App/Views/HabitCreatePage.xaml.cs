@@ -9,12 +9,12 @@ public partial class HabitCreatePage : ContentPage
     private readonly HabitListViewModel _listViewModel;
     private bool _created;
 
-    public HabitCreatePage(HabitListViewModel listViewModel)
+    public HabitCreatePage(HabitListViewModel listViewModel, string userId)
     {
         InitializeComponent();
 
         _listViewModel = listViewModel;
-        _viewModel = new HabitCreateViewModel("demo-user-1");
+        _viewModel = new HabitCreateViewModel(userId);
 
         BindingContext = _viewModel;
     }

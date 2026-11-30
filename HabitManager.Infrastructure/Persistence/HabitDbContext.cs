@@ -17,6 +17,8 @@ public class HabitDbContext : DbContext
 
     public DbSet<HabitCompletionEntity> HabitCompletions =>
         Set<HabitCompletionEntity>();
+    
+    public DbSet<MobileReceipt> MobileReceipts => Set<MobileReceipt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -99,5 +101,10 @@ public class HabitDbContext : DbContext
                 .HasForeignKey(completion => completion.HabitId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        
+        modelBuilder.Entity<MobileReceipt>()
+            .HasIndex(r => new { r.UserId, r.ClientHabitId })
+            .IsUnique()
+            .HasFilter("[Operation] = N'Create'");
     }
 }

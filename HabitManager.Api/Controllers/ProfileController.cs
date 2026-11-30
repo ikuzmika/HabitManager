@@ -22,6 +22,6 @@ public class ProfileController(UserManager<ApplicationUser> userManager)
             return Unauthorized();
         }
 
-        return Ok(new UserProfileDto { Nickname = user.Nickname });
+        return Ok(new UserProfileDto { Nickname = user.Nickname, UserId = user.Id });
     }
 }

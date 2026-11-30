@@ -95,6 +95,42 @@ namespace HabitManager.Infrastructure.Persistence.Migrations
                     b.ToTable("HabitScheduleDays", (string)null);
                 });
 
+            modelBuilder.Entity("HabitManager.Infrastructure.Persistence.MobileReceipt", b =>
+                {
+                    b.Property<Guid>("OperationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClientHabitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("ServerHabitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("OperationId");
+
+                    b.HasIndex("UserId", "ClientHabitId")
+                        .IsUnique()
+                        .HasFilter("[Operation] = N'Create'");
+
+                    b.ToTable("MobileReceipts");
+                });
+
             modelBuilder.Entity("HabitManager.Infrastructure.Entities.HabitCompletionEntity", b =>
                 {
                     b.HasOne("HabitManager.Infrastructure.Entities.HabitEntity", "Habit")

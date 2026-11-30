@@ -21,9 +21,12 @@ public partial class App : Application
         };
     }
 
+    public static Page NewSignedOutRoot() => new AppShell();
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(new LoginPage());
+        var window = new Window(new LoginPage());
+        HabitService.AttachWindow(window);
+        return window;
     }
 
     private static readonly HttpClient ApiHttpClient = new()

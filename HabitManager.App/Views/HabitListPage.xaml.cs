@@ -11,6 +11,11 @@ public partial class HabitListPage : ContentPage
         InitializeComponent();
 
         BindingContext = new HabitListViewModel(App.HabitService);
+        
+        OfflineStatusBar.Attach(this, App.HabitService, () =>
+        {
+            if (BindingContext is HabitListViewModel vm) vm.Refresh();
+        });
     }
 
     private bool _isOpeningHabit;
@@ -88,8 +93,18 @@ public partial class HabitListPage : ContentPage
     {
         if (BindingContext is HabitListViewModel viewModel)
         {
-            await Navigation.PushAsync(
-                new HabitCreatePage(viewModel));
+            var userId = App.ApiClient.CurrentUserId;
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                await DisplayAlertAsync(
+                    "Sign-in required",
+                    "Please sign in before creating a habit.",
+                    "OK");
+                return;
+            }
+
+            await Navigation.PushAsync(new HabitCreatePage(viewModel, userId));
         }
     }
     

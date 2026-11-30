@@ -6,11 +6,18 @@ using HabitManager.DataModels;
 
 namespace HabitManager.App.Services;
 
-public class HabitApiClient
+public partial class HabitApiClient
 {
     private readonly HttpClient _httpClient;
     
     public string? CurrentNickname { get; private set; }
+    
+    public string? CurrentUserId { get; private set; }
+    
+    public void RestoreDisplayName(string nickname)
+    {
+        CurrentNickname = nickname;
+    }
 
     public HabitApiClient(HttpClient httpClient)
     {
@@ -30,6 +37,7 @@ public class HabitApiClient
         // Start a new session without reusing the previous account's token.
         _httpClient.DefaultRequestHeaders.Authorization = null;
         CurrentNickname = null;
+        CurrentUserId = null;
 
         try
         {
@@ -63,9 +71,17 @@ public class HabitApiClient
 
             var profile = await profileResponse.Content.ReadFromJsonAsync<UserProfileDto>()
                           ?? throw new InvalidOperationException("The server returned an empty profile.");
+            
+            if (string.IsNullOrWhiteSpace(profile?.UserId))
+            {
+                throw new InvalidOperationException(
+                    "The server did not return a user ID.");
+            }
 
+            CurrentUserId = profile.UserId;
             CurrentNickname = profile.Nickname?.Trim();
             _httpClient.DefaultRequestHeaders.Authorization = authorization;
+            await RememberOfflineSessionAsync(profile.Nickname ?? string.Empty);
         }
         catch (HttpRequestException ex)
         {

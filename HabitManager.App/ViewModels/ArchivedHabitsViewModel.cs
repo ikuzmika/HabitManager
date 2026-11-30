@@ -21,7 +21,7 @@ public class ArchivedHabitsViewModel
 
         foreach (var habit in _habitService.Habits)
         {
-            if (habit is { UserId: "demo-user-1", Status: HabitStatus.Archived })
+            if (habit.Status == HabitStatus.Archived)
             {
                 Habits.Add(habit);
             }
@@ -30,14 +30,7 @@ public class ArchivedHabitsViewModel
 
     public async Task UnarchiveAsync(Habit habit)
     {
-        if (habit.UserId != "demo-user-1")
-        {
-            throw new InvalidOperationException(
-                "This habit belongs to another user.");
-        }
-
         await _habitService.SetArchivedAsync(habit.Id, false);
-
         Refresh();
     }
     

@@ -19,7 +19,8 @@ public class ThemeToolbarItem : ToolbarItem
 
     private void OnThemeClicked(object? sender, EventArgs e)
     {
-        Application? application = Application.Current;
+        Microsoft.Maui.Controls.Application? application =
+            Microsoft.Maui.Controls.Application.Current;
 
         if (application == null)
         {

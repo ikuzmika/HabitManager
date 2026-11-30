@@ -1,4 +1,5 @@
-﻿namespace HabitManager.App;
+﻿
+namespace HabitManager.App;
 
 public sealed class LoginPage : ContentPage
 {
@@ -16,6 +17,8 @@ public sealed class LoginPage : ContentPage
 
     private readonly Button _signIn = new() { Text = "Sign in" };
     private readonly Label _error = new() { IsVisible = false };
+
+    private bool _resumeChecked;
 
     public LoginPage()
     {
@@ -61,8 +64,7 @@ public sealed class LoginPage : ContentPage
             await App.ApiClient.LoginAsync(email, password);
             _password.Text = string.Empty;
 
-            if (Window is { } window)
-                window.Page = new AppShell();
+            await OpenHabitsAsync();
         }
         catch (InvalidOperationException ex)
         {
@@ -72,6 +74,48 @@ public sealed class LoginPage : ContentPage
         {
             _signIn.Text = "Sign in";
             _signIn.IsEnabled = true;
+        }
+    }
+
+    private Task OpenHabitsAsync()
+    {
+        if (Window is { } window)
+        {
+            window.Page = new AppShell();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (_resumeChecked)
+            return;
+
+        _resumeChecked = true;
+
+        try
+        {
+            var nickname = await App.ApiClient.ResumeOfflineSessionAsync();
+
+            if (nickname is null)
+                return;
+
+            App.ApiClient.RestoreDisplayName(nickname);
+
+            await OpenHabitsAsync();
+        }
+        catch (Exception ex)
+        {
+            App.ApiClient.ForgetOfflineSession();
+            App.HabitService.ClearSessionView();
+
+            await DisplayAlertAsync(
+                "Unable to restore session",
+                ex.Message,
+                "OK");
         }
     }
 
