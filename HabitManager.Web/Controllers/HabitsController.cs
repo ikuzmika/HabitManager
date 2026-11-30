@@ -24,7 +24,7 @@ public class HabitsController(HabitApiClient api) : Controller
         try
         {
             var habits = await api.GetHabitsAsync(token, cancellationToken);
-            return View(habits);
+            return View(habits.Where(h => !h.IsArchived).ToList());
         }
         catch (HttpRequestException ex)
             when (ex.StatusCode == HttpStatusCode.Unauthorized)
@@ -44,6 +44,35 @@ public class HabitsController(HabitApiClient api) : Controller
         return View(new List<HabitDto>());
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Archived(CancellationToken cancellationToken)
+    {
+        var token = await HttpContext.GetTokenAsync(
+            IdentityConstants.ApplicationScheme, "access_token");
+        if (string.IsNullOrWhiteSpace(token))
+            return await LoginAgainAsync();
+        try
+        {
+            var habits = await api.GetHabitsAsync(token, cancellationToken);
+            return View(habits.Where(h => h.IsArchived).ToList());
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            return await LoginAgainAsync();
+        }
+        catch (HttpRequestException)
+        {
+            ViewData["Error"] = "Unable to load archived habits. Please try again.";
+        }
+        catch (OperationCanceledException)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            ViewData["Error"] = "The API did not respond in time. Please try again.";
+        }
+        return View(new List<HabitDto>());
+    }
+    
     [HttpGet]
     public async Task<IActionResult> Details(Guid id, CancellationToken cancellationToken)
     {
@@ -167,6 +196,12 @@ public class HabitsController(HabitApiClient api) : Controller
 
             if (habit is null)
                 return HabitDetailsError(404, "Habit not found.");
+            
+            if (habit.IsArchived)
+            {
+                TempData["Error"] = "Archived habits cannot be edited.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
 
             var model = new HabitFormModel
             {
@@ -227,6 +262,15 @@ public class HabitsController(HabitApiClient api) : Controller
 
         try
         {
+            var habit = await api.GetHabitAsync(id, token, cancellationToken);
+            if (habit is null)
+                return HabitDetailsError(404, "Habit not found.");
+            
+            if (habit.IsArchived)
+            {
+                TempData["Error"] = "Archived habits cannot be edited.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
             await api.UpdateHabitAsync(id, request, token, cancellationToken);
 
             TempData["Success"] = "Habit updated.";
@@ -311,6 +355,43 @@ public class HabitsController(HabitApiClient api) : Controller
     
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Unarchive(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var token = await HttpContext.GetTokenAsync(
+            IdentityConstants.ApplicationScheme, "access_token");
+        if (string.IsNullOrWhiteSpace(token))
+            return await LoginAgainAsync();
+        try
+        {
+            await api.UnarchiveHabitAsync(id, token, cancellationToken);
+            TempData["Success"] = "Habit restored.";
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            return await LoginAgainAsync();
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            TempData["Error"] = "Habit not found.";
+        }
+        catch (HttpRequestException)
+        {
+            TempData["Error"] = "Could not confirm that the habit was restored.";
+        }
+        catch (OperationCanceledException)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            TempData["Error"] = "The API did not respond in time.";
+        }
+        return RedirectToAction(nameof(Archived));
+    }
+    
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> CompleteToday(
         Guid id,
         DateOnly? date,
@@ -361,6 +442,48 @@ public class HabitsController(HabitApiClient api) : Controller
             TempData["Error"] = "The API did not respond in time.";
         }
 
+        return RedirectToAction(nameof(Details), new { id });
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UndoCompletion(
+        Guid id,
+        DateOnly? date,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid || date is null)
+        {
+            TempData["Error"] = "A valid completion date is required.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        var token = await HttpContext.GetTokenAsync(
+            IdentityConstants.ApplicationScheme, "access_token");
+        if (string.IsNullOrWhiteSpace(token))
+            return await LoginAgainAsync();
+        try
+        {
+            await api.UndoCompletionAsync(id, date.Value, token, cancellationToken);
+            TempData["Success"] = "Habit completion removed.";
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            return await LoginAgainAsync();
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return HabitDetailsError(404, "Habit or completion not found.");
+        }
+        catch (HttpRequestException)
+        {
+            TempData["Error"] = "Could not confirm that the completion was removed.";
+        }
+        catch (OperationCanceledException)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            TempData["Error"] = "The API did not respond in time.";
+        }
         return RedirectToAction(nameof(Details), new { id });
     }
 

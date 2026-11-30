@@ -96,6 +96,19 @@ public class HabitApiClient(HttpClient http)
         response.EnsureSuccessStatusCode();
     }
     
+    public async Task UnarchiveHabitAsync(
+        Guid id,
+        string accessToken,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Delete, $"api/habits/{id}/archive");
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+        using var response = await http.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+    
     public async Task CompleteHabitAsync(
         Guid id,
         DateOnly date,
@@ -117,6 +130,23 @@ public class HabitApiClient(HttpClient http)
         request.Headers.Authorization =
             new AuthenticationHeaderValue("Bearer", accessToken);
 
+        using var response = await http.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+    
+    public async Task UndoCompletionAsync(
+        Guid id,
+        DateOnly date,
+        string accessToken,
+        CancellationToken cancellationToken)
+    {
+        string formattedDate = date.ToString(
+            "yyyy-MM-dd",
+            System.Globalization.CultureInfo.InvariantCulture);
+        using var request = new HttpRequestMessage(
+            HttpMethod.Delete, $"api/habits/{id}/completions/{formattedDate}");
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
         using var response = await http.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
     }

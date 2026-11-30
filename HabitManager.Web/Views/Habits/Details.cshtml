@@ -41,43 +41,59 @@ else if (TempData["Success"] is string message)
                     .OrderBy(day => ((int)day + 6) % 7)))
         </dd>
     </dl>
-    <a asp-action="Edit" asp-route-id="@Model.Id"
-       class="btn btn-primary mb-3">Edit habit</a>
     
-    @if (!Model.IsArchived)
-    {
-        <form asp-action="CompleteToday" asp-route-id="@Model.Id"
-              method="post" class="d-inline" id="complete-today-form">
-            <input type="hidden" name="date" />
-            <button type="submit" class="btn btn-success mb-3">
-                Mark as completed today
-            </button>
-        </form>
-    
-        <form asp-action="Archive" asp-route-id="@Model.Id" method="post"
-              class="d-inline"
-              onsubmit="return confirm('Archive this habit?');">
-            <button type="submit" class="btn btn-outline-danger mb-3">
-                Archive habit
-            </button>
-        </form>
-    }
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+        @if (!Model.IsArchived)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id"
+               class="btn btn-primary">Edit habit</a>
+            <form asp-action="CompleteToday" asp-route-id="@Model.Id"
+                  method="post" id="habit-completion-form" class="m-0"
+                  data-completed-dates="@(string.Join(",", Model.Completions.Select(c => c.Date.ToString("yyyy-MM-dd"))))">
+                <input type="hidden" name="date" />
+                <button type="submit" id="complete-button"
+                        class="btn btn-success d-none">
+                    Mark as completed today
+                </button>
+                <button type="submit" id="undo-button"
+                        class="btn btn-outline-warning d-none"
+                        asp-action="UndoCompletion" asp-route-id="@Model.Id">
+                    Undo completion
+                </button>
+            </form>
+            <form asp-action="Archive" asp-route-id="@Model.Id"
+                  method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-danger">
+                    Archive habit
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-action="Unarchive" asp-route-id="@Model.Id"
+                  method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-success">
+                    Restore habit
+                </button>
+            </form>
+        }
+        <a asp-action="@(Model.IsArchived ? "Archived" : "Index")"
+           class="btn btn-outline-secondary">
+            @(Model.IsArchived ? "Back to archive" : "Back to habits")
+        </a>
+    </div>
     
 }
-
-<a asp-action="Index">Back to my habits</a>
-
 @section Scripts {
     <script>
-        const form = document.getElementById("complete-today-form");
-
-        form?.addEventListener("submit", () => {
+        const form = document.getElementById("habit-completion-form");
+        if (form) {
             const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, "0");
-            const day = String(now.getDate()).padStart(2, "0");
-
-            form.elements.namedItem("date").value = `${year}-${month}-${day}`;
-        });
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            form.querySelector('[name="date"]').value = today;
+            const completed = form.dataset.completedDates.split(",").includes(today);
+            document.getElementById("complete-button").classList.toggle("d-none", completed);
+            document.getElementById("undo-button").classList.toggle("d-none", !completed);
+        }
     </script>
 }

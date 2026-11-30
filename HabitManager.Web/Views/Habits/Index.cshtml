@@ -19,6 +19,8 @@
 }
 <a asp-action="Create" class="btn btn-primary mb-3">Create habit</a>
 
+<a asp-action="Archived" class="btn btn-outline-secondary mb-3">Archived habits</a>
+
 @if (ViewData["Error"] is string error)
 {
     <div class="alert alert-danger" role="alert">@error</div>
