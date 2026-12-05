@@ -2,15 +2,242 @@
 @model HabitManager.Web.Areas.Identity.Pages.Account.ProfileModel
 
 @{
+    Layout = "/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "My profile";
+
+    var displayName = string.IsNullOrWhiteSpace(Model.SavedNickname)
+        ? "User"
+        : Model.SavedNickname;
+
+    var initial = System.Globalization.StringInfo
+        .GetNextTextElement(displayName)
+        .ToUpperInvariant();
 }
 
-<h1>My profile</h1>
+<div class="profile-layout">
 
-<dl>
-    <dt>Nickname</dt>
-    <dd>@(string.IsNullOrWhiteSpace(Model.Nickname) ? "Not set" : Model.Nickname)</dd>
+    <a asp-area=""
+       asp-controller="Habits"
+       asp-action="Index"
+       class="habit-back-link">
 
-    <dt>Email</dt>
-    <dd>@Model.Email</dd>
-</dl>
+        ← Back to habits
+
+    </a>
+
+    <h1 class="profile-page-title">My profile</h1>
+
+    @if (TempData["Success"] is string message)
+    {
+        <div class="alert alert-success" role="status">
+            @message
+        </div>
+    }
+
+    <section class="auth-panel profile-panel">
+
+        <div class="profile-heading">
+
+            <div class="profile-avatar" aria-hidden="true">
+                @initial
+            </div>
+
+            <div class="profile-heading-info">
+
+                <h2 class="profile-name">
+                    @displayName
+                </h2>
+
+                <p class="auth-subtitle">
+                    My account
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="profile-section">
+
+            <h2 class="profile-section-title">
+                Personal information
+            </h2>
+
+            <form method="post"
+                  asp-antiforgery="true"
+                  class="auth-form">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"
+                     role="alert">
+                </div>
+
+                <div class="auth-field">
+
+                    <label asp-for="Nickname"
+                           class="form-label">
+                        Nickname
+                    </label>
+
+                    <input asp-for="Nickname"
+                           class="form-control"
+                           autocomplete="nickname"
+                           maxlength="30"
+                           placeholder="Enter your nickname" />
+
+                    <span id="nickname-counter"
+                          class="habit-form-hint">
+                    </span>
+
+                    <span asp-validation-for="Nickname"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="profile-email"
+                           class="form-label">
+                        Email address
+                    </label>
+
+                    <div class="profile-readonly-field">
+
+                        <input id="profile-email"
+                               type="email"
+                               value="@Model.Email"
+                               class="form-control"
+                               readonly />
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="18"
+                             height="18"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <rect x="3" y="11"
+                                  width="18" height="11"
+                                  rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+
+                    </div>
+
+                    <span class="habit-form-hint">
+                        Your email address cannot be changed.
+                    </span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary auth-submit">
+
+                    Save changes
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <section class="auth-panel profile-panel">
+
+        <h2 class="profile-section-title">
+            Account security
+        </h2>
+        
+        <a asp-page="./ChangePassword"
+           class="profile-security-action">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="22"
+                 height="22"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <rect x="3" y="11"
+                      width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                <path d="M12 15v3"/>
+            </svg>
+
+            <span>Change password</span>
+
+            <span class="profile-action-arrow"
+                  aria-hidden="true">
+                ›
+            </span>
+        </a>
+
+        <hr />
+
+        <form asp-area="Identity"
+              asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+              asp-antiforgery="true"
+              method="post"
+              class="m-0">
+
+            <button type="submit"
+                    class="profile-security-action profile-logout">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="22"
+                     height="22"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                </svg>
+
+                <span>Log out</span>
+
+                <span class="profile-action-arrow"
+                      aria-hidden="true">
+                    ›
+                </span>
+
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const nicknameInput = document.getElementById("Nickname");
+        const nicknameCounter = document.getElementById("nickname-counter");
+
+        function updateNicknameCounter() {
+            nicknameCounter.textContent =
+                `${nicknameInput.value.length}/30 characters`;
+        }
+
+        nicknameInput.addEventListener(
+            "input",
+            updateNicknameCounter
+        );
+
+        updateNicknameCounter();
+    </script>
+}

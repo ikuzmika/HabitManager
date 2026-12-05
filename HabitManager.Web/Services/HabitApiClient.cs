@@ -1,6 +1,8 @@
-﻿using System.Net.Http.Headers;
+﻿using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using HabitManager.DataModels;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HabitManager.Web.Services;
 
@@ -172,4 +174,38 @@ public class HabitApiClient(HttpClient http)
             cancellationToken: cancellationToken);
     }
     
+    public async Task<ValidationProblemDetails?> ChangePasswordAsync(
+        string currentPassword,
+        string newPassword,
+        string accessToken,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post, "api/auth/manage/info")
+        {
+            Content = JsonContent.Create(new
+            {
+                oldPassword = currentPassword,
+                newPassword
+            })
+        };
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+
+        using var response = await http.SendAsync(
+            request, cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+        {
+            return await response.Content
+                       .ReadFromJsonAsync<ValidationProblemDetails>(
+                           cancellationToken: cancellationToken)
+                   ?? new ValidationProblemDetails();
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        return null;
+    }
 }

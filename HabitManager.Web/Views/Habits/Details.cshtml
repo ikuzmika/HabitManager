@@ -1,99 +1,306 @@
 ﻿@model HabitManager.DataModels.HabitDto
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Habit details";
-}
 
-<h1>Habit details</h1>
-
-@{
     var loadError = ViewData["Error"] as string;
     var actionError = TempData["Error"] as string;
     var errorMessage = loadError ?? actionError;
+
+    var isArchived = loadError is null
+        && Model is not null
+        && Model.IsArchived;
+
+    var weekDays = new[]
+    {
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday,
+        DayOfWeek.Saturday,
+        DayOfWeek.Sunday
+    };
 }
 
-@if (errorMessage is not null)
-{
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
-}
-else if (TempData["Success"] is string message)
-{
-    <div class="alert alert-success" role="status">@message</div>
-}
+<div class="habit-details-layout">
 
-@if (loadError is null)
-{
-    <h2 class="h4">@Model.Name</h2>
-    @await Html.PartialAsync("_HabitStatus", Model)
+    <div class="habit-details-navigation">
+        <a asp-action="@(isArchived ? "Archived" : "Index")"
+           class="habit-back-link">
 
-    <dl>
-        <dt>Description</dt>
-        <dd>
-            @(string.IsNullOrWhiteSpace(Model.Description)
-                ? "No description provided."
-                : Model.Description)
-        </dd>
-        <dt>Schedule</dt>
-        <dd>
-            @(Model.Schedule.IsDaily
-                ? "Every day"
-                : string.Join(", ", Model.Schedule.Days
-                    .OrderBy(day => ((int)day + 6) % 7)))
-        </dd>
-    </dl>
-    
-    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
-        @if (!Model.IsArchived)
-        {
-            <a asp-action="Edit" asp-route-id="@Model.Id"
-               class="btn btn-primary">Edit habit</a>
-            <form asp-action="CompleteToday" asp-route-id="@Model.Id"
-                  method="post" id="habit-completion-form" class="m-0"
-                  data-completed-dates="@(string.Join(",", Model.Completions.Select(c => c.Date.ToString("yyyy-MM-dd"))))">
-                <input type="hidden" name="date" />
-                <button type="submit" id="complete-button"
-                        class="btn btn-success d-none">
-                    Mark as completed today
-                </button>
-                <button type="submit" id="undo-button"
-                        class="btn btn-outline-warning d-none"
-                        asp-action="UndoCompletion" asp-route-id="@Model.Id">
-                    Undo completion
-                </button>
-            </form>
-            <form asp-action="Archive" asp-route-id="@Model.Id"
-                  method="post" class="m-0">
-                <button type="submit" class="btn btn-outline-danger">
-                    Archive habit
-                </button>
-            </form>
-        }
-        else
-        {
-            <form asp-action="Unarchive" asp-route-id="@Model.Id"
-                  method="post" class="m-0">
-                <button type="submit" class="btn btn-outline-success">
-                    Restore habit
-                </button>
-            </form>
-        }
-        <a asp-action="@(Model.IsArchived ? "Archived" : "Index")"
-           class="btn btn-outline-secondary">
-            @(Model.IsArchived ? "Back to archive" : "Back to habits")
+            ← @(isArchived ? "Back to archive" : "Back to habits")
+
         </a>
     </div>
-    
-}
+
+    @if (errorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+    }
+    else if (TempData["Success"] is string message)
+    {
+        <div class="alert alert-success" role="status">
+            @message
+        </div>
+    }
+
+    @if (loadError is null && Model is not null)
+    {
+        <section class="habit-details-panel">
+
+            <div class="habit-details-heading">
+
+                <h1 class="habit-details-title">
+                    @Model.Name
+                </h1>
+
+                @if (!Model.IsArchived)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-primary">
+                        Edit habit
+                    </a>
+                }
+
+            </div>
+
+            <div class="habit-details-section">
+
+                <h2 class="habit-details-label">
+                    Description
+                </h2>
+
+                <p class="habit-details-description">@(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "No description provided."
+                    : Model.Description)</p>
+
+            </div>
+
+            <div class="habit-details-section">
+
+                <h2 class="habit-details-label">
+                    Schedule
+                </h2>
+
+                <p class="habit-details-schedule-text">
+                    @(Model.Schedule.IsDaily
+                        ? "Every day"
+                        : "Selected days")
+                </p>
+
+                <div class="habit-week">
+
+                    @foreach (var day in weekDays)
+                    {
+                        var isScheduled = Model.Schedule.IsDaily
+                            || Model.Schedule.Days.Contains(day);
+
+                        <span class="habit-week-day @(isScheduled ? "scheduled" : "")"
+                              title="@(isScheduled ? $"{day}: scheduled" : $"{day}: not scheduled")">
+
+                            @(day.ToString().Substring(0, 3))
+
+                        </span>
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="habit-details-section">
+
+                <div class="habit-details-metadata">
+
+                    <div>
+                        <h2 class="habit-details-label">
+                            Created
+                        </h2>
+
+                        <span>
+                            @Model.CreatedAt.ToString(
+                                "dd MMMM yyyy",
+                                CultureInfo.InvariantCulture)
+                        </span>
+                    </div>
+
+                    <div>
+                        <h2 class="habit-details-label">
+                            Last updated
+                        </h2>
+
+                        <span>
+                            @Model.UpdatedAt.ToString(
+                                "dd MMMM yyyy",
+                                CultureInfo.InvariantCulture)
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="habit-details-section">
+
+                <div class="habit-details-status">
+
+                    @if (Model.IsArchived)
+                    {
+                        <span class="habit-archived-status">
+                            Archived habit
+                        </span>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_HabitStatus", Model)
+                    }
+
+                </div>
+
+                <div class="habit-details-actions">
+
+                    @if (!Model.IsArchived)
+                    {
+                        <form asp-action="CompleteToday"
+                              asp-route-id="@Model.Id"
+                              asp-antiforgery="true"
+                              method="post"
+                              id="habit-completion-form"
+                              data-completed-dates="@(string.Join(",", Model.Completions.Select(c => c.Date.ToString("yyyy-MM-dd"))))">
+
+                            <input type="hidden" name="date" />
+
+                            <button type="submit"
+                                    id="complete-button"
+                                    class="btn btn-primary d-none">
+
+                                Complete today
+
+                            </button>
+
+                            <button type="submit"
+                                    id="undo-button"
+                                    class="btn btn-outline-primary d-none"
+                                    asp-action="UndoCompletion"
+                                    asp-route-id="@Model.Id">
+
+                                Undo completion
+
+                            </button>
+
+                        </form>
+
+                        <form asp-action="Archive"
+                              asp-route-id="@Model.Id"
+                              asp-antiforgery="true"
+                              method="post">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger">
+
+                                Archive habit
+
+                            </button>
+
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Unarchive"
+                              asp-route-id="@Model.Id"
+                              asp-antiforgery="true"
+                              method="post"
+                              class="habit-restore-details-form">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                Restore habit
+
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="habit-history-panel">
+
+            <div class="habit-history-heading">
+
+                <h2>Completion history</h2>
+
+                <span class="habit-history-count">
+                    @Model.Completions.Count
+                </span>
+
+            </div>
+
+            @if (Model.Completions.Count == 0)
+            {
+                <p class="habit-history-empty">
+                    No completions recorded yet.
+                </p>
+            }
+            else
+            {
+                <ul class="habit-history-list">
+
+                    @foreach (var completion in Model.Completions
+                        .OrderByDescending(c => c.Date))
+                    {
+                        <li class="habit-history-item">
+
+                            <span class="habit-history-check"
+                                  aria-hidden="true">
+                                ✓
+                            </span>
+
+                            <span>
+                                @completion.Date.ToString(
+                                    "dd MMMM yyyy",
+                                    CultureInfo.InvariantCulture)
+                            </span>
+
+                        </li>
+                    }
+
+                </ul>
+            }
+
+        </section>
+    }
+
+</div>
+
 @section Scripts {
     <script>
         const form = document.getElementById("habit-completion-form");
+
         if (form) {
             const now = new Date();
+
             const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
             form.querySelector('[name="date"]').value = today;
-            const completed = form.dataset.completedDates.split(",").includes(today);
-            document.getElementById("complete-button").classList.toggle("d-none", completed);
-            document.getElementById("undo-button").classList.toggle("d-none", !completed);
+
+            const completed = form.dataset.completedDates
+                .split(",")
+                .includes(today);
+
+            document.getElementById("complete-button")
+                .classList.toggle("d-none", completed);
+
+            document.getElementById("undo-button")
+                .classList.toggle("d-none", !completed);
         }
     </script>
 }

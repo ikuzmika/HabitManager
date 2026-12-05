@@ -12,34 +12,83 @@
         : $"{nickname}'s habits";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="page-heading">
+    <h1>@ViewData["Title"]</h1>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Add habit
+    </a>
+</div>
+
 @if (TempData["Success"] is string message)
 {
-    <div class="alert alert-success" role="status">@message</div>
+    <div class="alert alert-success" role="status">
+        @message
+    </div>
 }
-<a asp-action="Create" class="btn btn-primary mb-3">Create habit</a>
-
-<a asp-action="Archived" class="btn btn-outline-secondary mb-3">Archived habits</a>
 
 @if (ViewData["Error"] is string error)
 {
-    <div class="alert alert-danger" role="alert">@error</div>
-    <a asp-action="Index" class="btn btn-outline-primary">Try again</a>
+    <div class="alert alert-danger" role="alert">
+        @error
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-primary">
+        Try again
+    </a>
 }
 else if (Model.Count == 0)
 {
-    <p>You don’t have any habits yet.</p>
+    <div class="empty-state">
+        <h4>No habits yet</h4>
+
+        <p>Start building your habits by creating your first one.</p>
+
+        <a asp-action="Create" class="btn btn-primary">
+            Create habit
+        </a>
+    </div>
 }
 else
 {
-    <ul class="list-group">
+    <div class="habit-grid habit-grid-active">
+
         @foreach (var habit in Model)
         {
-            <li class="list-group-item d-flex align-items-center gap-2">
-                <a asp-action="Details" asp-route-id="@habit.Id">@habit.Name</a>
-                
-                @await Html.PartialAsync("_HabitStatus", habit)
-            </li>
+            <a asp-action="Details"
+               asp-route-id="@habit.Id"
+               class="habit-card habit-card-link">
+
+                <div class="habit-card-heading">
+
+                    <h2 class="habit-card-title">
+                        @habit.Name
+                    </h2>
+
+                    <span class="habit-card-arrow"
+                          aria-hidden="true">
+                        ›
+                    </span>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(habit.Description))
+                {
+                    <p class="habit-card-description">@habit.Description</p>
+                }
+
+                <div class="habit-card-schedule">
+                    @(habit.Schedule.IsDaily
+                        ? "Every day"
+                        : string.Join(", ", habit.Schedule.Days))
+                </div>
+
+                <div class="habit-card-status">
+                    @await Html.PartialAsync("_HabitStatus", habit)
+                </div>
+
+            </a>
         }
-    </ul>
+
+    </div>
 }

@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using HabitManager.Infrastructure.Identity;
+using HabitManager.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -30,13 +31,15 @@ namespace HabitManager.Web.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly HabitApiClient _api;
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
             IUserStore<ApplicationUser> userStore,
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            HabitApiClient api)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -44,6 +47,7 @@ namespace HabitManager.Web.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
+            _api = api;
         }
 
         /// <summary>
@@ -114,7 +118,11 @@ namespace HabitManager.Web.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
-            returnUrl ??= Url.Content("~/");
+            returnUrl = Url.IsLocalUrl(returnUrl)
+                ? returnUrl
+                : Url.Content("~/");
+
+            ReturnUrl = returnUrl;
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
             {
@@ -143,16 +151,75 @@ namespace HabitManager.Web.Areas.Identity.Pages.Account
 
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)
                     {
-                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
+                        return RedirectToPage(
+                            "RegisterConfirmation",
+                            new { email = Input.Email, returnUrl });
                     }
-                    else
+
+                    try
                     {
-                        await _signInManager.SignInAsync(user, isPersistent: false);
+                        var login = await _api.LoginAsync(
+                            Input.Email,
+                            Input.Password,
+                            HttpContext.RequestAborted);
+
+                        if (login is null ||
+                            string.IsNullOrWhiteSpace(login.AccessToken))
+                        {
+                            return RedirectToPage(
+                                "./Login",
+                                new { returnUrl });
+                        }
+
+                        var properties = new AuthenticationProperties
+                        {
+                            IsPersistent = false,
+                            AllowRefresh = false,
+                            ExpiresUtc = DateTimeOffset.UtcNow
+                                .AddSeconds(login.ExpiresIn)
+                        };
+
+                        properties.StoreTokens([
+                            new AuthenticationToken
+                            {
+                                Name = "access_token",
+                                Value = login.AccessToken
+                            }
+                        ]);
+
+                        await _signInManager.SignInAsync(user, properties);
+
                         return LocalRedirect(returnUrl);
                     }
+                    catch (HttpRequestException)
+                    {
+                        return RedirectToPage(
+                            "./Login",
+                            new { returnUrl });
+                    }
+                    catch (OperationCanceledException)
+                        when (!HttpContext.RequestAborted.IsCancellationRequested)
+                    {
+                        return RedirectToPage(
+                            "./Login",
+                            new { returnUrl });
+                    }
                 }
-                foreach (var error in result.Errors)
+                var errors = result.Errors.ToList();
+
+                if (errors.Any(error =>
+                        error.Code is "DuplicateUserName" or "DuplicateEmail"))
                 {
+                    ModelState.AddModelError(
+                        "Input.Email",
+                        "An account with this email address already exists.");
+                }
+
+                foreach (var error in errors)
+                {
+                    if (error.Code is "DuplicateUserName" or "DuplicateEmail")
+                        continue;
+
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
             }

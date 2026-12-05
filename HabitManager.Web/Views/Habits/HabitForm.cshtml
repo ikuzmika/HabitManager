@@ -2,74 +2,267 @@
 
 @{
     var isEditing = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
+    var habitId = ViewContext.RouteData.Values["id"];
+
     ViewData["Title"] = isEditing ? "Edit habit" : "Create habit";
 
     DayOfWeek[] weekdays =
     [
-        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,
-        DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday,
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday,
+        DayOfWeek.Saturday,
         DayOfWeek.Sunday
     ];
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="habit-details-layout">
 
-<form asp-action="@(isEditing ? "Edit" : "Create")"
-      asp-route-id="@(isEditing ? ViewContext.RouteData.Values["id"] : null)"
-      method="post">
+    <div class="habit-details-navigation">
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">Habit name</label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+        <a asp-action="@(isEditing ? "Details" : "Index")"
+           asp-route-id="@(isEditing ? habitId : null)"
+           class="habit-back-link">
+
+            ← @(isEditing ? "Back to details" : "Back to habits")
+
+        </a>
+
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label">Description (optional)</label>
-        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
-    </div>
+    <section class="habit-details-panel habit-form-panel">
 
-    <div class="mb-3">
-        <label asp-for="IsDaily" class="form-label">How often?</label>
-        <select asp-for="IsDaily" class="form-select" id="frequency">
-            <option value="true">Every day</option>
-            <option value="false">Selected days</option>
-        </select>
-    </div>
+        <div class="habit-form-heading">
 
-    <fieldset id="weekdays" class="mb-3">
-        <legend class="fs-6">Choose days</legend>
+            <h1 class="habit-details-title">
+                @(isEditing ? "Edit habit" : "Create a new habit")
+            </h1>
 
-        @foreach (var day in weekdays)
-        {
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox"
-                       id="day-@day" name="Days" value="@day"
-                       checked="@Model.Days.Contains(day)" />
-                <label class="form-check-label" for="day-@day">@day</label>
+            <p>
+                @(isEditing
+                    ? "Update your habit and its schedule."
+                    : "Build a new habit and choose when to complete it.")
+            </p>
+
+        </div>
+
+        <form asp-action="@(isEditing ? "Edit" : "Create")"
+              asp-route-id="@(isEditing ? habitId : null)"
+              asp-antiforgery="true"
+              method="post"
+              id="habit-form">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
             </div>
-        }
 
-        <span asp-validation-for="Days" class="text-danger"></span>
-    </fieldset>
+            <div class="habit-form-section">
 
-    <button type="submit" class="btn btn-primary">
-        @(isEditing ? "Save changes" : "Create habit")
-    </button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-</form>
+                <div class="habit-form-field">
+
+                    <label asp-for="Name" class="form-label">
+                        Habit name <span class="required-mark">*</span>
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           placeholder="Enter habit name" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="habit-form-field">
+
+                    <label asp-for="Description" class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Add a description (optional)"></textarea>
+
+                    <span class="habit-form-hint">
+                        Optional
+                    </span>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="habit-form-section">
+
+                <fieldset class="habit-frequency">
+
+                    <legend class="habit-form-section-title">
+                        Schedule
+                    </legend>
+
+                    <div class="form-check">
+
+                        <input asp-for="IsDaily"
+                               type="radio"
+                               value="true"
+                               id="frequency-daily"
+                               class="form-check-input" />
+
+                        <label for="frequency-daily"
+                               class="form-check-label">
+                            Every day
+                        </label>
+
+                    </div>
+
+                    <div class="form-check">
+
+                        <input asp-for="IsDaily"
+                               type="radio"
+                               value="false"
+                               id="frequency-selected"
+                               class="form-check-input" />
+
+                        <label for="frequency-selected"
+                               class="form-check-label">
+                            Selected days
+                        </label>
+
+                    </div>
+
+                    <span asp-validation-for="IsDaily"
+                          class="text-danger">
+                    </span>
+
+                </fieldset>
+
+                <fieldset id="weekdays"
+                          class="habit-form-days">
+
+                    <legend class="habit-details-label">
+                        Choose days
+                    </legend>
+
+                    <div class="habit-week">
+
+                        @foreach (var day in weekdays)
+                        {
+                            <div class="habit-day-option">
+
+                                <input type="checkbox"
+                                       class="habit-day-input visually-hidden"
+                                       id="day-@day"
+                                       name="Days"
+                                       value="@day"
+                                       checked="@Model.Days.Contains(day)" />
+
+                                <label for="day-@day"
+                                       class="habit-week-day"
+                                       title="@day">
+
+                                    @(day.ToString().Substring(0, 3))
+
+                                </label>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    <p id="selected-days-count"
+                       class="habit-form-hint"
+                       aria-live="polite">
+                    </p>
+
+                    <span asp-validation-for="Days"
+                          class="text-danger">
+                    </span>
+
+                </fieldset>
+
+            </div>
+
+            <div class="habit-form-actions">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    @(isEditing ? "Save changes" : "Create habit")
+
+                </button>
+
+                <a asp-action="@(isEditing ? "Details" : "Index")"
+                   asp-route-id="@(isEditing ? habitId : null)"
+                   class="btn btn-outline-secondary">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
 
 @section Scripts {
     <script>
-        const frequency = document.getElementById("frequency");
+        const habitForm = document.getElementById("habit-form");
+
+        const frequencyOptions = habitForm.querySelectorAll(
+            'input[name="IsDaily"]'
+        );
+
         const weekdays = document.getElementById("weekdays");
 
-        function updateSchedule() {
-            weekdays.hidden = frequency.value === "true";
-            weekdays.disabled = weekdays.hidden;
+        const dayInputs = weekdays.querySelectorAll(
+            'input[name="Days"]'
+        );
+
+        const selectedDaysCount = document.getElementById(
+            "selected-days-count"
+        );
+
+        function updateSelectedDaysCount() {
+            const count = Array.from(dayInputs)
+                .filter(input => input.checked)
+                .length;
+
+            selectedDaysCount.textContent =
+                `${count} of 7 days selected`;
         }
 
-        frequency.addEventListener("change", updateSchedule);
+        function updateSchedule() {
+            const isDaily = document
+                .getElementById("frequency-daily")
+                .checked;
+
+            weekdays.hidden = isDaily;
+            weekdays.disabled = isDaily;
+
+            updateSelectedDaysCount();
+        }
+
+        frequencyOptions.forEach(input => {
+            input.addEventListener("change", updateSchedule);
+        });
+
+        dayInputs.forEach(input => {
+            input.addEventListener(
+                "change",
+                updateSelectedDaysCount
+            );
+        });
+
         updateSchedule();
     </script>
 }

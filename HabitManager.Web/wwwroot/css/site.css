@@ -1,5 +1,156 @@
+/* =========================================
+   Base theme
+   ========================================= */
+
+:root {
+  --app-background: #FFFFFF;
+  --app-surface: #F7F7F7;
+  --app-text: #171717;
+  --app-muted: #666666;
+  --app-border: #DDDDDD;
+
+  --app-success: #15803D;
+  --app-danger: #DC2626;
+
+  --app-radius: 12px;
+}
+
+:root[data-bs-theme="dark"] {
+  --app-background: #000000;
+  --app-surface: #181818;
+  --app-text: #FFFFFF;
+  --app-muted: #B5B5B5;
+  --app-border: #383838;
+
+  --app-success: #4ADE80;
+  --app-danger: #F87171;
+}
+
+
+/* =========================================
+   Purple accent (default)
+   ========================================= */
+
+:root,
+:root[data-accent="purple"] {
+  --app-accent: #5125D0;
+  --app-accent-hover: #401BAA;
+  --app-accent-text: #FFFFFF;
+  --app-accent-border: #5125D0;
+  --app-link: #5125D0;
+}
+
+:root[data-bs-theme="dark"],
+:root[data-bs-theme="dark"][data-accent="purple"] {
+  --app-accent: #AB99EA;
+  --app-accent-hover: #9580DE;
+  --app-accent-text: #000000;
+  --app-accent-border: #AB99EA;
+  --app-link: #AB99EA;
+}
+
+
+/* =========================================
+   Emerald accent
+   ========================================= */
+
+:root[data-accent="emerald"] {
+  --app-accent: #006B46;
+  --app-accent-hover: #005438;
+  --app-accent-text: #FFFFFF;
+  --app-accent-border: #006B46;
+  --app-link: #006B46;
+}
+
+:root[data-bs-theme="dark"][data-accent="emerald"] {
+  --app-accent: #007D55;
+  --app-accent-hover: #006B46;
+  --app-accent-text: #FFFFFF;
+  --app-accent-border: #007D55;
+  --app-link: #6EE7B7;
+}
+
+
+/* =========================================
+   Amber accent
+   ========================================= */
+
+:root[data-accent="amber"] {
+  --app-accent: #F59E0B;
+  --app-accent-hover: #D97706;
+  --app-accent-text: #000000;
+  --app-accent-border: #B45309;
+  --app-link: #92400E;
+}
+
+:root[data-bs-theme="dark"][data-accent="amber"] {
+  --app-accent: #FBBF24;
+  --app-accent-hover: #F59E0B;
+  --app-accent-text: #000000;
+  --app-accent-border: #FBBF24;
+  --app-link: #FBBF24;
+}
+
+
+/* =========================================
+   White accent
+   ========================================= */
+
+:root[data-accent="white"] {
+  --app-accent: #FFFFFF;
+  --app-accent-hover: #E5E5E5;
+  --app-accent-text: #000000;
+  --app-accent-border: #767676;
+  --app-link: #333333;
+}
+
+:root[data-bs-theme="dark"][data-accent="white"] {
+  --app-link: #FFFFFF;
+}
+
+
+/* =========================================
+   Black accent
+   ========================================= */
+
+:root[data-accent="black"] {
+  --app-accent: #000000;
+  --app-accent-hover: #262626;
+  --app-accent-text: #FFFFFF;
+  --app-accent-border: #767676;
+  --app-link: #171717;
+}
+
+:root[data-bs-theme="dark"][data-accent="black"] {
+  --app-accent-border: #999999;
+  --app-link: #DDDDDD;
+}
+
+
+/* =========================================
+   Bootstrap theme integration
+   ========================================= */
+
+:root,
+:root[data-bs-theme="dark"] {
+  --bs-body-bg: var(--app-background);
+  --bs-body-color: var(--app-text);
+  --bs-secondary-color: var(--app-muted);
+  --bs-secondary-bg: var(--app-surface);
+  --bs-tertiary-bg: var(--app-surface);
+  --bs-border-color: var(--app-border);
+  --bs-link-color: var(--app-link);
+}
+
+
+/* =========================================
+   General layout
+   ========================================= */
+
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,24 +159,1710 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
+  background-color: var(--app-background);
+  color: var(--app-text);
   margin-bottom: 60px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+a {
+  color: var(--app-link);
+}
+
+a:hover {
+  color: var(--app-link);
+}
+
+
+/* =========================================
+   Buttons
+   ========================================= */
+
+.btn {
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 500;
+  transition: background-color 0.15s ease,
+  border-color 0.15s ease,
+  color 0.15s ease;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--app-accent-text);
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent-border);
+
+  --bs-btn-hover-color: var(--app-accent-text);
+  --bs-btn-hover-bg: var(--app-accent-hover);
+  --bs-btn-hover-border-color: var(--app-accent-border);
+
+  --bs-btn-active-color: var(--app-accent-text);
+  --bs-btn-active-bg: var(--app-accent-hover);
+  --bs-btn-active-border-color: var(--app-accent-border);
+
+  --bs-btn-disabled-color: var(--app-accent-text);
+  --bs-btn-disabled-bg: var(--app-accent);
+  --bs-btn-disabled-border-color: var(--app-accent-border);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-link);
+  --bs-btn-border-color: var(--app-accent-border);
+
+  --bs-btn-hover-color: var(--app-accent-text);
+  --bs-btn-hover-bg: var(--app-accent);
+  --bs-btn-hover-border-color: var(--app-accent-border);
+
+  --bs-btn-active-color: var(--app-accent-text);
+  --bs-btn-active-bg: var(--app-accent-hover);
+  --bs-btn-active-border-color: var(--app-accent-border);
+}
+
+
+/* =========================================
+   Cards
+   ========================================= */
+
+.card,
+.habit-card {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+
+/* =========================================
+   Forms
+   ========================================= */
+
+.form-control,
+.form-select {
+  background-color: var(--app-background);
+  color: var(--app-text);
+  border-color: var(--app-border);
+  border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--app-background);
+  color: var(--app-text);
+  border-color: var(--app-link);
+  box-shadow: none;
+  outline: 2px solid var(--app-link);
+  outline-offset: 1px;
+}
+
+.form-check-input:checked {
+  background-color: var(--app-accent);
+  border-color: var(--app-accent-border);
+}
+
+.form-check-input:checked[type="checkbox"] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3E%3C/svg%3E");
+}
+
+[data-accent="white"] .form-check-input:checked[type="checkbox"],
+[data-accent="amber"] .form-check-input:checked[type="checkbox"],
+[data-bs-theme="dark"][data-accent="purple"] .form-check-input:checked[type="checkbox"] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3E%3C/svg%3E");
+}
+
+.btn:focus-visible,
+.form-check-input:focus-visible {
+  outline: 2px solid var(--app-link);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* =========================================
+   Navigation
+   ========================================= */
+
+.navbar {
+  background-color: var(--app-background);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.navbar-brand {
+  color: var(--app-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.navbar-brand:hover {
+  color: var(--app-link);
+}
+
+.navbar .nav-link {
+  color: var(--app-text);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.navbar .nav-link:hover {
+  color: var(--app-link);
+  background-color: var(--app-surface);
+}
+
+/* Compatibility with the existing LoginPartial */
+.navbar .text-dark {
+  color: var(--app-text) !important;
+}
+
+.theme-toggle {
+  min-width: 105px;
+}
+
+
+/* =========================================
+   Accent color selector
+   ========================================= */
+
+.accent-preview,
+.accent-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #888888;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.accent-preview {
+  background-color: var(--app-accent);
+  margin-right: 5px;
+}
+
+.accent-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+
+  min-width: 180px;
+  margin: 0;
+  padding: 6px;
+
+  background-color: var(--app-background);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  z-index: 1050;
+}
+
+.navbar .dropdown {
+  position: relative;
+}
+
+.navbar .dropdown-menu {
+  position: absolute;
+}
+
+body > header {
+  position: relative;
+  z-index: 1030;
+}
+
+[data-bs-theme="dark"] .accent-menu {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.accent-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  color: var(--app-text);
+}
+
+.accent-option:hover,
+.accent-option:focus,
+.accent-option:active {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+
+.accent-option[aria-pressed="true"] {
+  background-color: var(--app-surface);
+  font-weight: 600;
+}
+
+.accent-option[aria-pressed="true"]::after {
+  content: "✓";
+  margin-left: auto;
+  color: var(--app-text);
+}
+
+
+/* =========================================
+   Accent color previews
+   ========================================= */
+
+[data-accent-option="white"] .accent-swatch {
+  background-color: #FFFFFF;
+}
+
+[data-accent-option="black"] .accent-swatch {
+  background-color: #000000;
+}
+
+[data-accent-option="purple"] .accent-swatch {
+  background-color: #5125D0;
+}
+
+[data-accent-option="emerald"] .accent-swatch {
+  background-color: #006B46;
+}
+
+[data-accent-option="amber"] .accent-swatch {
+  background-color: #F59E0B;
+}
+
+[data-bs-theme="dark"]
+[data-accent-option="purple"] .accent-swatch {
+  background-color: #AB99EA;
+}
+
+[data-bs-theme="dark"]
+[data-accent-option="emerald"] .accent-swatch {
+  background-color: #007D55;
+}
+
+[data-bs-theme="dark"]
+[data-accent-option="amber"] .accent-swatch {
+  background-color: #FBBF24;
+}
+
+
+/* =========================================
+   Footer
+   ========================================= */
+
+.footer {
+  background-color: var(--app-background);
+  color: var(--app-muted);
+}
+
+/* =========================================
+   Page heading
+   ========================================= */
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.page-heading .btn {
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   Habit grid
+   ========================================= */
+
+.habit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: 16px;
+}
+
+@media (max-width: 767.98px) {
+  .habit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================================
+   Habit cards
+   ========================================= */
+
+.habit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+  min-height: 160px;
+  padding: 18px;
+
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+
+  color: var(--app-text);
+
+  transition: border-color 0.15s ease,
+  box-shadow 0.15s ease;
+}
+
+.habit-card-link {
+  color: var(--app-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.habit-card-link:hover {
+  color: var(--app-text);
+  border-color: var(--app-link);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.habit-card-link:focus-visible {
+  outline: 2px solid var(--app-link);
+  outline-offset: 3px;
+}
+
+[data-bs-theme="dark"] .habit-card-link:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+
+/* =========================================
+   Habit card content
+   ========================================= */
+
+.habit-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.habit-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--app-link);
+  overflow-wrap: anywhere;
+}
+
+.habit-card-arrow {
+  color: var(--app-muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.habit-card-link:hover .habit-card-arrow {
+  color: var(--app-link);
+}
+
+.habit-card-description {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.habit-card-schedule {
+  margin-top: auto;
+  font-size: 0.95rem;
+  color: var(--app-text);
+  overflow-wrap: anywhere;
+}
+
+.habit-card-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+
+/* =========================================
+   Habit completion status
+   ========================================= */
+
+.habit-completion-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.habit-completion-status.text-bg-light {
+  background-color: transparent !important;
+  color: var(--app-muted) !important;
+}
+
+.habit-completion-status.text-bg-success {
+  background-color: transparent !important;
+  color: var(--app-success) !important;
+}
+
+.habit-completion-status::before {
+  content: "";
+  display: inline-block;
+
+  width: 11px;
+  height: 11px;
+
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.habit-completion-status.text-bg-success::before {
+  background-color: var(--app-success);
+}
+
+.habit-grid-active .habit-lifecycle-status {
+  display: none;
+}
+
+/* =========================================
+   Empty state
+   ========================================= */
+
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+
+  background-color: var(--app-surface);
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+.empty-state h4 {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.empty-state p {
+  color: var(--app-muted);
+  margin-bottom: 20px;
+}
+/* =========================================
+   Archived habit cards
+   ========================================= */
+
+.habit-grid-archived .habit-card {
+  position: relative;
+  cursor: pointer;
+}
+
+.habit-grid-archived .habit-card:hover {
+  border-color: var(--app-link);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.habit-grid-archived .habit-card:hover .habit-card-arrow {
+  color: var(--app-link);
+}
+
+[data-bs-theme="dark"] .habit-grid-archived .habit-card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.habit-archive-link {
+  color: var(--app-link);
+  text-decoration: none;
+}
+
+.habit-archive-link:hover {
+  color: var(--app-link);
+  text-decoration: none;
+}
+
+
+/* =========================================
+   Archived habit footer
+   ========================================= */
+
+.habit-archive-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.habit-archived-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--app-muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.habit-archived-status::before {
+  content: "";
+  display: inline-block;
+
+  width: 11px;
+  height: 11px;
+
+  background-color: var(--app-muted);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   Restore button
+   ========================================= */
+
+.habit-restore-form {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+}
+
+.habit-restore-form .btn {
+  padding: 6px 16px;
+}
+/* =========================================
+   Habit details layout
+   ========================================= */
+
+.habit-details-layout {
+  max-width: 860px;
+  margin: 24px auto 40px;
+}
+
+.habit-details-navigation {
+  margin-bottom: 20px;
+}
+
+.habit-back-link {
+  color: var(--app-link);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.habit-back-link:hover {
+  color: var(--app-link);
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   Habit details panel
+   ========================================= */
+
+.habit-details-panel,
+.habit-history-panel {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  padding: 28px;
+}
+
+.habit-details-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.habit-details-title {
+  margin: 0;
+  min-width: 0;
+
+  color: var(--app-link);
+  font-size: 1.8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.habit-details-heading .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   Habit details sections
+   ========================================= */
+
+.habit-details-section {
+  padding: 20px 0;
+  border-top: 1px solid var(--app-border);
+}
+
+.habit-details-section:last-child {
+  padding-bottom: 0;
+}
+
+.habit-details-label {
+  margin: 0 0 10px;
+
+  color: var(--app-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.habit-details-description {
+  margin: 0;
+
+  color: var(--app-text);
+  font-size: 1rem;
+  line-height: 1.6;
+
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Weekly schedule
+   ========================================= */
+
+.habit-details-schedule-text {
+  margin-bottom: 14px;
+  color: var(--app-text);
+}
+
+.habit-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.habit-week-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+  padding: 8px 4px;
+
+  background-color: var(--app-background);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+
+  color: var(--app-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.habit-week-day.scheduled {
+  background-color: var(--app-accent);
+  border-color: var(--app-link);
+  color: var(--bs-btn-color, var(--app-text));
+}
+
+/* Keep the same colors as primary buttons */
+
+.habit-week-day.scheduled {
+  color: var(--app-accent-text, var(--app-text));
+}
+
+[data-accent="white"] .habit-week-day.scheduled,
+[data-accent="amber"] .habit-week-day.scheduled {
+  color: #000000;
+}
+
+[data-accent="black"] .habit-week-day.scheduled,
+[data-accent="emerald"] .habit-week-day.scheduled,
+[data-accent="purple"] .habit-week-day.scheduled {
+  color: #FFFFFF;
+}
+
+[data-bs-theme="dark"][data-accent="purple"]
+.habit-week-day.scheduled {
+  color: #000000;
+}
+
+
+/* =========================================
+   Habit metadata
+   ========================================= */
+
+.habit-details-metadata {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.habit-details-metadata span {
+  color: var(--app-text);
+  font-size: 0.95rem;
+}
+
+
+/* =========================================
+   Habit status and actions
+   ========================================= */
+
+.habit-details-status {
+  margin-bottom: 20px;
+}
+
+.habit-details-status .habit-lifecycle-status {
+  display: none;
+}
+
+.habit-details-status .habit-completion-status,
+.habit-details-status .habit-archived-status {
+  font-size: 1.1rem;
+}
+
+.habit-details-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.habit-details-actions form {
+  margin: 0;
+}
+
+.habit-details-actions .btn {
+  min-height: 42px;
+  padding: 10px 20px;
+}
+
+#habit-completion-form {
+  flex: 1;
+}
+
+#habit-completion-form .btn {
+  width: 100%;
+}
+
+.habit-restore-details-form {
+  width: 100%;
+}
+
+.habit-restore-details-form .btn {
+  width: 100%;
+}
+
+
+/* =========================================
+   Completion history
+   ========================================= */
+
+.habit-history-panel {
+  margin-top: 20px;
+}
+
+.habit-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.habit-history-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.habit-history-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+
+  background-color: var(--app-background);
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+
+  color: var(--app-link);
+  font-weight: 600;
+}
+
+.habit-history-empty {
+  margin: 0;
+  color: var(--app-muted);
+}
+
+.habit-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.habit-history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 0;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.habit-history-item:last-child {
+  border-bottom: none;
+}
+
+.habit-history-check {
+  color: var(--app-success);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* =========================================
+   Responsive habit details
+   ========================================= */
+
+@media (max-width: 575.98px) {
+
+  .habit-details-panel,
+  .habit-history-panel {
+    padding: 18px;
+  }
+
+  .habit-details-title {
+    font-size: 1.5rem;
+  }
+
+  .habit-details-heading {
+    flex-wrap: wrap;
+  }
+
+  .habit-week {
+    gap: 4px;
+  }
+
+  .habit-week-day {
+    font-size: 0.8rem;
+    padding: 6px 2px;
+  }
+
+  .habit-details-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .habit-details-actions form,
+  .habit-details-actions .btn {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   Habit form heading
+   ========================================= */
+
+.habit-form-heading {
+  margin-bottom: 24px;
+}
+
+.habit-form-heading p {
+  margin: 10px 0 0;
+
+  color: var(--app-muted);
+  font-size: 0.95rem;
+}
+
+
+/* =========================================
+   Habit form sections
+   ========================================= */
+
+.habit-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  padding: 24px 0;
+  border-top: 1px solid var(--app-border);
+}
+
+.habit-form-section-title {
+  margin-bottom: 16px;
+
+  color: var(--app-text);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.habit-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.habit-form-field .form-label {
+  margin: 0;
+
+  color: var(--app-text);
+  font-weight: 500;
+}
+
+.habit-form-field .form-control {
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+
+.habit-form-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.habit-form-hint {
+  margin: 0;
+
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}
+
+.required-mark {
+  color: var(--app-danger);
+}
+
+
+/* =========================================
+   Frequency options
+   ========================================= */
+
+.habit-frequency {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.habit-frequency .form-check {
+  margin-bottom: 10px;
+}
+
+.habit-frequency .form-check-input,
+.habit-frequency .form-check-label {
+  cursor: pointer;
+}
+
+.habit-frequency .form-check-input:checked {
+  background-color: var(--app-accent);
+  border-color: var(--app-accent-border);
+}
+
+
+/* =========================================
+   Selectable weekdays
+   ========================================= */
+
+.habit-form-days {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.habit-form-days[hidden] {
+  display: none !important;
+}
+
+.habit-day-option {
+  position: relative;
+  min-width: 0;
+}
+
+.habit-day-option .habit-week-day {
+  width: 100%;
+  margin: 0;
+
+  min-height: 44px;
+
+  cursor: pointer;
+  user-select: none;
+
+  transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+}
+
+.habit-day-option .habit-week-day:hover {
+  border-color: var(--app-link);
+}
+
+.habit-day-input:checked + .habit-week-day {
+  background-color: var(--app-accent);
+  border-color: var(--app-link);
+
+  color: var(--app-accent-text);
+  font-weight: 600;
+
+  box-shadow: inset 0 0 0 1px var(--app-link);
+}
+
+.habit-day-input:focus-visible + .habit-week-day {
+  outline: 2px solid var(--app-link);
+  outline-offset: 3px;
+}
+
+#selected-days-count {
+  margin-top: 12px;
+}
+
+
+/* =========================================
+   Form actions
+   ========================================= */
+
+.habit-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding-top: 24px;
+  border-top: 1px solid var(--app-border);
+}
+
+.habit-form-actions .btn {
+  min-height: 42px;
+  padding: 10px 24px;
+}
+
+.habit-form-actions .btn-primary {
+  flex: 1;
+}
+
+
+/* =========================================
+   Validation
+   ========================================= */
+
+.habit-form-panel .field-validation-error {
+  color: var(--app-danger) !important;
+  font-size: 0.875rem;
+}
+
+.habit-form-panel .input-validation-error {
+  border-color: var(--app-danger);
+}
+
+.habit-form-panel .validation-summary-valid {
+  display: none;
+}
+
+.habit-form-panel .validation-summary-errors {
+  margin-bottom: 16px;
+  color: var(--app-danger) !important;
+}
+
+/* =========================================
+   Responsive habit form
+   ========================================= */
+
+@media (max-width: 575.98px) {
+
+  .habit-form-section {
+    gap: 20px;
+    padding: 20px 0;
+  }
+
+  .habit-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .habit-form-actions .btn {
+    width: 100%;
+  }
+
+  .habit-day-option .habit-week-day {
+    font-size: 0.8rem;
+    padding: 6px 2px;
+  }
+}
+/* =========================================
+   Authentication layout
+   ========================================= */
+
+.auth-layout {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  min-height: 65vh;
+  padding: 32px 0;
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: 440px;
+
+  padding: 32px;
+
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+
+/* =========================================
+   Authentication heading
+   ========================================= */
+
+.auth-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 56px;
+  height: 56px;
+
+  margin: 0 auto 20px;
+
+  background-color: var(--app-accent);
+  border: 1px solid var(--app-accent-border);
+  border-radius: 14px;
+
+  color: var(--app-accent-text);
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.auth-title {
+  margin: 0 0 10px;
+
+  color: var(--app-link);
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.auth-subtitle {
+  margin: 0;
+
+  color: var(--app-muted);
+  font-size: 0.95rem;
+}
+
+
+/* =========================================
+   Authentication form
+   ========================================= */
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field .form-label {
+  margin: 0;
+
+  color: var(--app-text);
+  font-weight: 500;
+}
+
+.auth-field .form-control {
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 20px;
+
+  font-weight: 500;
+}
+
+
+/* =========================================
+   Authentication footer
+   ========================================= */
+
+.auth-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  margin-top: 24px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--app-border);
+
+  color: var(--app-muted);
+  font-size: 0.9rem;
+}
+
+.auth-footer a {
+  color: var(--app-link);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   Authentication validation
+   ========================================= */
+
+.auth-panel .field-validation-error,
+.auth-panel .validation-summary-errors {
+  color: var(--app-danger) !important;
+  font-size: 0.875rem;
+}
+
+.auth-panel .input-validation-error {
+  border-color: var(--app-danger);
+}
+
+.auth-panel .validation-summary-valid,
+.auth-panel .field-validation-valid {
+  display: none;
+}
+
+.auth-panel .validation-summary-errors ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* =========================================
+   Responsive authentication
+   ========================================= */
+
+@media (max-width: 575.98px) {
+
+  .auth-layout {
+    min-height: auto;
+    padding: 24px 0;
+  }
+
+  .auth-panel {
+    padding: 22px;
+  }
+
+  .auth-title {
+    font-size: 1.5rem;
+  }
+}
+/* =========================================
+   Profile layout
+   ========================================= */
+
+.profile-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  width: 100%;
+  max-width: 600px;
+
+  margin: 32px auto;
+}
+
+.profile-page-title {
+  margin: 0;
+
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.profile-panel {
+  max-width: none;
+  padding: 28px;
+}
+
+
+/* =========================================
+   Profile heading and avatar
+   ========================================= */
+
+.profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  padding-bottom: 24px;
+}
+
+.profile-heading-info {
+  min-width: 0;
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 64px;
+  height: 64px;
+
+  background-color: var(--app-accent);
+  border: 1px solid var(--app-accent-border);
+  border-radius: 50%;
+
+  color: var(--app-accent-text);
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.profile-name {
+  margin: 0 0 5px;
+
+  color: var(--app-link);
+  font-size: 1.5rem;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Profile sections
+   ========================================= */
+
+.profile-section {
+  padding-top: 24px;
+  border-top: 1px solid var(--app-border);
+}
+
+.profile-section-title {
+  margin: 0 0 20px;
+
+  color: var(--app-text);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   Read-only email field
+   ========================================= */
+
+.profile-readonly-field {
+  position: relative;
+}
+
+.profile-readonly-field .form-control {
+  padding-right: 44px;
+
+  background-color: var(--app-surface);
+  color: var(--app-muted);
+
+  cursor: default;
+}
+
+.profile-readonly-field svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+
+  transform: translateY(-50%);
+
+  color: var(--app-muted);
+  pointer-events: none;
+}
+
+
+/* =========================================
+   Account security actions
+   ========================================= */
+
+.profile-security-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  width: 100%;
+  padding: 14px 12px;
+
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  color: var(--app-text);
+  text-align: left;
+  text-decoration: none;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+}
+
+.profile-security-action:hover {
+  background-color: var(--app-background);
+  border-color: var(--app-border);
+}
+
+.profile-security-action svg {
+  flex-shrink: 0;
+}
+
+.profile-action-arrow {
+  margin-left: auto;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.profile-logout,
+.profile-logout:hover {
+  color: var(--app-danger);
+}
+
+/* =========================================
+   Responsive profile
+   ========================================= */
+
+@media (max-width: 575.98px) {
+
+  .profile-layout {
+    margin: 20px auto;
+    gap: 16px;
+  }
+
+  .profile-panel {
+    padding: 20px;
+  }
+
+  .profile-avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 1.5rem;
+  }
+
+  .profile-name {
+    font-size: 1.3rem;
+  }
+}
+/* =========================================
+   Home page layout
+   ========================================= */
+
+.home-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  width: 100%;
+  max-width: 1000px;
+
+  margin: 0 auto;
+  padding-bottom: 48px;
+}
+
+
+/* =========================================
+   Home hero
+   ========================================= */
+
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+
+  padding: 80px 20px 48px;
+
+  text-align: center;
+}
+
+.home-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 80px;
+  height: 80px;
+
+  background-color: var(--app-accent);
+  border: 1px solid var(--app-accent-border);
+  border-radius: 20px;
+
+  color: var(--app-accent-text);
+}
+
+.home-title {
+  margin: 0;
+
+  color: var(--app-link);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+}
+
+.home-description {
+  max-width: 480px;
+  margin: 0;
+
+  color: var(--app-muted);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.home-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 8px;
+}
+
+.home-actions .btn {
+  min-width: 140px;
+  padding: 12px 24px;
+
+  font-weight: 500;
+}
+
+
+/* =========================================
+   Home feature cards
+   ========================================= */
+
+.home-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 20px;
+}
+
+.home-feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-width: 0;
+  min-height: 180px;
+  padding: 24px 18px;
+
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+
+  text-align: center;
+}
+
+.home-feature-icon {
+  color: var(--app-link);
+}
+
+.home-feature-title {
+  margin: 0;
+
+  color: var(--app-text);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.home-feature-description {
+  margin: 0;
+
+  color: var(--app-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+
+/* =========================================
+   Responsive home page
+   ========================================= */
+
+@media (max-width: 767px) {
+
+  .home-layout {
+    gap: 24px;
+    padding-bottom: 32px;
+  }
+
+  .home-hero {
+    padding: 48px 12px 24px;
+  }
+
+  .home-features {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .home-feature-card {
+    min-height: 140px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 575px) {
+
+  .home-hero {
+    gap: 20px;
+  }
+
+  .home-symbol {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+  }
+
+  .home-symbol svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .home-description {
+    font-size: 1rem;
+  }
 }

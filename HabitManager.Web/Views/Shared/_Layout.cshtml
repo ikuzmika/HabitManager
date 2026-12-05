@@ -1,40 +1,172 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light" data-accent="purple">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MyHabits</title>
+
+    <script>
+        (() => {
+            const themes = ["light", "dark"];
+            const accents = ["white", "black", "purple", "emerald", "amber"];
+
+            try {
+                const theme = localStorage.getItem("myhabits-theme");
+                const accent = localStorage.getItem("myhabits-accent");
+
+                if (themes.includes(theme)) {
+                    document.documentElement.dataset.bsTheme = theme;
+                }
+
+                if (accents.includes(accent)) {
+                    document.documentElement.dataset.accent = accent;
+                }
+            } catch {
+                // Use default appearance if localStorage is unavailable.
+            }
+        })();
+    </script>
+
     <script type="importmap"></script>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/HabitManager.Web.styles.css" asp-append-version="true" />
 </head>
+
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MyHabits</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-sm border-bottom mb-3">
+            <div class="container">
+
+                <a class="navbar-brand"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+                    MyHabits
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Habits"
-                               asp-action="Index">My habits</a>
-                        </li>
+
+                <div id="mainNavigation"
+                     class="navbar-collapse collapse">
+
+                    <ul class="navbar-nav me-auto">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-area=""
+                                   asp-controller="Habits"
+                                   asp-action="Archived">
+                                    Archive
+                                </a>
+                            </li>
+                        }
+
                     </ul>
+
+                    <div class="d-flex align-items-center gap-2 me-sm-3 my-2 my-sm-0">
+
+                        <button id="themeToggle"
+                                type="button"
+                                class="btn btn-outline-secondary theme-toggle">
+                            Dark mode
+                        </button>
+
+                        <div class="dropdown">
+
+                            <button class="btn btn-outline-secondary dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+
+                                <span id="currentAccentPreview"
+                                      class="accent-preview"></span>
+
+                                Color
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end accent-menu">
+
+                                <li>
+                                    <h6 class="dropdown-header">
+                                        Accent color
+                                    </h6>
+                                </li>
+
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item accent-option"
+                                            data-accent-option="white"
+                                            aria-pressed="false">
+                                        <span class="accent-swatch"></span>
+                                        White
+                                    </button>
+                                </li>
+
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item accent-option"
+                                            data-accent-option="black"
+                                            aria-pressed="false">
+                                        <span class="accent-swatch"></span>
+                                        Black
+                                    </button>
+                                </li>
+
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item accent-option"
+                                            data-accent-option="purple"
+                                            aria-pressed="false">
+                                        <span class="accent-swatch"></span>
+                                        Purple
+                                    </button>
+                                </li>
+
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item accent-option"
+                                            data-accent-option="emerald"
+                                            aria-pressed="false">
+                                        <span class="accent-swatch"></span>
+                                        Emerald
+                                    </button>
+                                </li>
+
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item accent-option"
+                                            data-accent-option="amber"
+                                            aria-pressed="false">
+                                        <span class="accent-swatch"></span>
+                                        Amber
+                                    </button>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
                     <partial name="_LoginPartial" />
+
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -46,9 +178,11 @@
             &copy; 2026 - MyHabits
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

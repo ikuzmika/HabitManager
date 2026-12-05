@@ -7,21 +7,108 @@
     ViewData["Title"] = "Login";
 }
 
-<h1>Login</h1>
+<div class="auth-layout">
 
-<form method="post" asp-route-returnUrl="@Model.ReturnUrl">
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <section class="auth-panel">
 
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label">Email</label>
-        <input asp-for="Email" class="form-control" autocomplete="username" />
-    </div>
+        <div class="auth-heading">
 
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label">Password</label>
-        <input asp-for="Password" class="form-control"
-               autocomplete="current-password" />
-    </div>
+            <div class="auth-symbol" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="30"
+                     height="30"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="m3 17 2 2 4-4"/>
+                    <path d="m3 7 2 2 4-4"/>
+                    <path d="M11 6h9"/>
+                    <path d="M11 12h9"/>
+                    <path d="M11 18h9"/>
+                </svg>
+            </div>
 
-    <button type="submit" class="btn btn-primary">Sign in</button>
-</form>
+            <h1 class="auth-title">
+                Welcome back
+            </h1>
+
+            <p class="auth-subtitle">
+                Log in to manage your daily habits.
+            </p>
+        </div>
+        
+        @if (TempData["PasswordChanged"] is string message)
+        {
+            <div class="alert alert-success" role="status">
+                @message
+            </div>
+        }
+
+        <form method="post"
+              asp-route-returnUrl="@Model.ReturnUrl"
+              asp-antiforgery="true"
+              class="auth-form">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="auth-field">
+
+                <label asp-for="Email" class="form-label">
+                    Email
+                </label>
+
+                <input asp-for="Email"
+                       class="form-control"
+                       autocomplete="username"
+                       placeholder="Enter your email" />
+
+                <span asp-validation-for="Email"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="auth-field">
+
+                <label asp-for="Password" class="form-label">
+                    Password
+                </label>
+
+                <input asp-for="Password"
+                       class="form-control"
+                       autocomplete="current-password"
+                       placeholder="Enter your password" />
+
+                <span asp-validation-for="Password"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary auth-submit">
+
+                Sign in
+
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            <span>Don't have an account?</span>
+
+            <a asp-area="Identity"
+               asp-page="/Account/Register">
+
+                Register
+            </a>
+            
+        </div>
+    </section>
+</div>

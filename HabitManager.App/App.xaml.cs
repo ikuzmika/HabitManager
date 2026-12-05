@@ -9,16 +9,7 @@ public partial class App : Application
     {
         InitializeComponent();
 
-        string savedTheme = Preferences.Default.Get(
-            "AppTheme",
-            "System");
-
-        UserAppTheme = savedTheme switch
-        {
-            "Dark" => AppTheme.Dark,
-            "Light" => AppTheme.Light,
-            _ => AppTheme.Unspecified
-        };
+        AppearanceSettings.Initialize(this);
     }
 
     public static Page NewSignedOutRoot() => new AppShell();
