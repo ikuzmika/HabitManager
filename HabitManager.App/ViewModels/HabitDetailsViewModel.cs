@@ -15,7 +15,20 @@ public class HabitDetailsViewModel : INotifyPropertyChanged
     
     public ICommand ArchiveCommand { get; }
 
-    public string StatusText => SelectedHabit.Status == HabitStatus.Active ? "Active" : "Archived";
+    public string StatusText =>
+        SelectedHabit.Status == HabitStatus.Active ? "Active" : "Archived";
+    
+    public bool IsArchived =>
+        SelectedHabit.Status == HabitStatus.Archived;
+
+    public bool IsActive =>
+        SelectedHabit.Status == HabitStatus.Active;
+    
+    public DateTimeOffset CreatedAtLocal =>
+        SelectedHabit.CreatedAt.ToLocalTime();
+
+    public DateTimeOffset UpdatedAtLocal =>
+        SelectedHabit.UpdatedAt.ToLocalTime();
     
     private readonly HabitService _habitService;
     
@@ -27,6 +40,55 @@ public class HabitDetailsViewModel : INotifyPropertyChanged
     
     public string ScheduleText =>
         HabitScheduleViewModel.Describe(SelectedHabit.Schedule);
+    
+    public bool IsCompletedOnSelectedDate =>
+        SelectedDate is DateTime date &&
+        SelectedHabit.IsCompletedOn(DateOnly.FromDateTime(date));
+
+    public bool IsNotCompletedOnSelectedDate =>
+        !IsCompletedOnSelectedDate;
+
+    public string CompletionStatusText
+    {
+        get
+        {
+            if (SelectedDate is not DateTime date)
+            {
+                return "Select a date";
+            }
+
+            bool isToday = date.Date == DateTime.Today;
+
+            if (IsCompletedOnSelectedDate)
+            {
+                return isToday
+                    ? "Completed today"
+                    : "Completed on selected date";
+            }
+
+            return isToday
+                ? "Not completed today"
+                : "Not completed on selected date";
+        }
+    }
+
+    public IReadOnlyList<string> CompletionHistory =>
+        SelectedHabit.Completions
+            .OrderByDescending(completion => completion.Date)
+            .Select(completion =>
+                completion.Date.ToString("dd MMM yyyy"))
+            .ToList();
+
+    public bool HasCompletionHistory =>
+        SelectedHabit.Completions.Count > 0;
+
+    public bool HasNoCompletionHistory =>
+        !HasCompletionHistory;
+
+    public string CompletionCountText =>
+        SelectedHabit.Completions.Count == 1
+            ? "1 record"
+            : $"{SelectedHabit.Completions.Count} records";
     
     public string ErrorMessage { get; private set; } = "";
     
@@ -102,7 +164,7 @@ public class HabitDetailsViewModel : INotifyPropertyChanged
         });
     }
 
-    private async Task ArchiveHabitAsync()
+    public async Task ArchiveHabitAsync()
     {
         if (!CanArchive())
         {
@@ -182,6 +244,28 @@ public class HabitDetailsViewModel : INotifyPropertyChanged
             this,
             new PropertyChangedEventArgs(nameof(CanEdit)));
 
+        string[] properties =
+        [
+            nameof(IsCompletedOnSelectedDate),
+            nameof(IsNotCompletedOnSelectedDate),
+            nameof(CompletionStatusText),
+            nameof(CompletionHistory),
+            nameof(HasCompletionHistory),
+            nameof(HasNoCompletionHistory),
+            nameof(CompletionCountText),
+            nameof(IsArchived),
+            nameof(IsActive),
+            nameof(CreatedAtLocal),
+            nameof(UpdatedAtLocal)
+        ];
+
+        foreach (var property in properties)
+        {
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(property));
+        }
+        
         ((Command)CompleteSelectedDateCommand).ChangeCanExecute();
         ((Command)ArchiveCommand).ChangeCanExecute();
     }
@@ -190,16 +274,23 @@ public class HabitDetailsViewModel : INotifyPropertyChanged
     {
         get
         {
-            if (SelectedDate is not DateTime selectedDate)
+            if (SelectedDate is not DateTime date)
             {
                 return "Select a date";
             }
 
-            DateOnly date = DateOnly.FromDateTime(selectedDate);
+            bool isToday = date.Date == DateTime.Today;
 
-            return SelectedHabit.IsCompletedOn(date)
-                ? "Undo completion for selected date"
-                : "Mark as completed for selected date";
+            if (IsCompletedOnSelectedDate)
+            {
+                return isToday
+                    ? "Undo today's completion"
+                    : "Undo completion";
+            }
+
+            return isToday
+                ? "Mark as completed today"
+                : "Mark as completed";
         }
     }
     

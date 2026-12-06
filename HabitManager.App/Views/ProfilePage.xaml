@@ -1,0 +1,562 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="HabitManager.App.Views.ProfilePage"
+    Title="Profile"
+    BackgroundColor="{DynamicResource AppBackground}"
+    Shell.BackgroundColor="{DynamicResource AppBackground}"
+    Shell.ForegroundColor="{DynamicResource AppText}"
+    Shell.TitleColor="{DynamicResource AppText}">
+
+    <ContentPage.Resources>
+
+        <Style x:Key="ProfileCardStyle" TargetType="Border">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="BackgroundColor"
+                    Value="{DynamicResource AppSurface}" />
+            <Setter Property="Stroke"
+                    Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="StrokeThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="ProfileCaptionStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor"
+                    Value="{DynamicResource AppMuted}" />
+        </Style>
+
+        <Style x:Key="ProfileCancelStyle" TargetType="Button">
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="HorizontalOptions" Value="Fill" />
+            <Setter Property="BackgroundColor"
+                    Value="{DynamicResource AppBackground}" />
+            <Setter Property="TextColor"
+                    Value="{DynamicResource AppText}" />
+            <Setter Property="BorderColor"
+                    Value="{DynamicResource AppBorder}" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+
+        <Style x:Key="ProfileAccentCircleStyle" TargetType="Button">
+            <Setter Property="WidthRequest" Value="40" />
+            <Setter Property="HeightRequest" Value="40" />
+            <Setter Property="MinimumWidthRequest" Value="40" />
+            <Setter Property="MinimumHeightRequest" Value="40" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="BorderColor" Value="#888888" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Shell.TitleView>
+
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="8"
+              HorizontalOptions="Fill">
+
+            <Label Text="Profile"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="{DynamicResource AppText}"
+                   VerticalOptions="Center" />
+
+            <HorizontalStackLayout
+                Grid.Column="1"
+                Spacing="0"
+                VerticalOptions="Center">
+
+                <Grid WidthRequest="44"
+                      HeightRequest="44"
+                      SemanticProperties.Description="Accent color">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnAccentPickerClicked" />
+                    </Grid.GestureRecognizers>
+
+                    <Border WidthRequest="28"
+                            HeightRequest="28"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            BackgroundColor="{DynamicResource AppAccent}"
+                            Stroke="#888888"
+                            StrokeThickness="1"
+                            InputTransparent="True">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
+
+                    </Border>
+
+                </Grid>
+
+                <ImageButton
+                    Style="{StaticResource NavigationIconStyle}"
+                    Source="{AppThemeBinding
+                        Light=nav_bulb_on.png,
+                        Dark=nav_bulb_off.png}"
+                    SemanticProperties.Description="Change theme"
+                    Clicked="OnThemeClicked" />
+
+            </HorizontalStackLayout>
+
+        </Grid>
+
+    </Shell.TitleView>
+
+    <Grid>
+
+        <ScrollView>
+
+            <VerticalStackLayout
+                Padding="20"
+                Spacing="20"
+                MaximumWidthRequest="600">
+
+                <!-- Profile header -->
+
+                <VerticalStackLayout
+                    HorizontalOptions="Center"
+                    Spacing="8"
+                    Padding="0,8">
+
+                    <Border
+                        x:Name="ProfileAvatarBorder"
+                        WidthRequest="76"
+                        HeightRequest="76"
+                        Padding="14"
+                        HorizontalOptions="Center"
+                        BackgroundColor="{DynamicResource AppSurface}"
+                        Stroke="#5125D0"
+                        StrokeThickness="1.5">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="38" />
+                        </Border.StrokeShape>
+
+                        <Path
+                            x:Name="ProfileAvatarIcon"
+                            WidthRequest="48"
+                            HeightRequest="48"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Aspect="Uniform"
+                            Stroke="#5125D0"
+                            StrokeThickness="1.8"
+                            StrokeLineCap="Round"
+                            Data="M 24,3
+                                  A 10,10 0 0 1 24,23
+                                  A 10,10 0 0 1 24,3
+                                  M 4,44
+                                  C 5,22 43,22 44,44" />
+
+                    </Border>
+
+                    <Label
+                        x:Name="ProfileNickname"
+                        FontSize="26"
+                        FontAttributes="Bold"
+                        TextColor="{DynamicResource AppAccentForeground}"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        x:Name="ProfileEmail"
+                        FontSize="14"
+                        TextColor="{DynamicResource AppMuted}"
+                        HorizontalTextAlignment="Center" />
+
+                </VerticalStackLayout>
+
+                <!-- Personal information -->
+
+                <Border Style="{StaticResource ProfileCardStyle}">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label
+                            Text="Personal information"
+                            FontSize="18"
+                            FontAttributes="Bold" />
+
+                        <Label
+                            Text="Email address"
+                            Style="{StaticResource ProfileCaptionStyle}" />
+
+                        <Label
+                            x:Name="EmailValue"
+                            FontSize="15" />
+
+                        <BoxView
+                            HeightRequest="1"
+                            Color="{DynamicResource AppBorder}"
+                            BackgroundColor="{DynamicResource AppBorder}" />
+
+                        <Label
+                            Text="Nickname"
+                            Style="{StaticResource ProfileCaptionStyle}" />
+
+                        <Grid
+                            x:Name="NicknameDisplay"
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="12">
+
+                            <Label
+                                x:Name="NicknameValue"
+                                FontSize="16"
+                                TextColor="{DynamicResource AppAccentForeground}"
+                                VerticalOptions="Center" />
+
+                            <Grid
+                                Grid.Column="1"
+                                HorizontalOptions="End">
+
+                                <Button
+                                    x:Name="EditNicknameButton"
+                                    Text="Edit"
+                                    WidthRequest="80"
+                                    HeightRequest="44"
+                                    Padding="26,0,8,0"
+                                    BackgroundColor="Transparent"
+                                    BorderWidth="0"
+                                    TextColor="{DynamicResource AppAccentForeground}"
+                                    Clicked="OnEditNicknameClicked" />
+
+                                <Path
+                                    x:Name="EditNicknameIcon"
+                                    WidthRequest="16"
+                                    HeightRequest="16"
+                                    Margin="8,0,0,0"
+                                    HorizontalOptions="Start"
+                                    VerticalOptions="Center"
+                                    InputTransparent="True"
+                                    Aspect="Uniform"
+                                    Stroke="#5125D0"
+                                    StrokeThickness="1.6"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    Data="M 3,17
+                                          L 3,21
+                                          L 7,21
+                                          L 21,7
+                                          L 17,3
+                                          Z
+                                          M 14,6
+                                          L 18,10" />
+                            </Grid>
+                        </Grid>
+
+                        <VerticalStackLayout
+                            x:Name="NicknameEditPanel"
+                            IsVisible="False"
+                            Spacing="12">
+
+                            <Entry
+                                x:Name="NicknameEntry"
+                                Placeholder="Enter nickname"
+                                MaxLength="30" />
+
+                            <Grid
+                                ColumnDefinitions="*,*"
+                                ColumnSpacing="12">
+
+                                <Button
+                                    Text="Cancel"
+                                    Style="{StaticResource ProfileCancelStyle}"
+                                    Clicked="OnCancelNicknameClicked" />
+
+                                <Button
+                                    x:Name="SaveNicknameButton"
+                                    Grid.Column="1"
+                                    Text="Save"
+                                    HeightRequest="44"
+                                    HorizontalOptions="Fill"
+                                    Clicked="OnSaveNicknameClicked" />
+
+                            </Grid>
+
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Security -->
+
+                <Border Style="{StaticResource ProfileCardStyle}">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label
+                            Text="Security"
+                            FontSize="18"
+                            FontAttributes="Bold" />
+
+                        <Grid
+                            x:Name="PasswordToggle"
+                            ColumnDefinitions="24,*,Auto"
+                            ColumnSpacing="10"
+                            MinimumHeightRequest="44">
+
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Tapped="OnPasswordToggleTapped" />
+                            </Grid.GestureRecognizers>
+
+                            <Path
+                                x:Name="PasswordLockIcon"
+                                WidthRequest="20"
+                                HeightRequest="20"
+                                Aspect="Uniform"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                Stroke="#5125D0"
+                                StrokeThickness="1.6"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                Data="M 5,10
+                                      L 19,10
+                                      L 19,22
+                                      L 5,22
+                                      Z
+                                      M 8,10
+                                      L 8,6
+                                      A 4,4 0 0 1 16,6
+                                      L 16,10
+                                      M 12,15
+                                      L 12,18" />
+
+                            <Label
+                                Grid.Column="1"
+                                Text="Change password"
+                                VerticalOptions="Center" />
+
+                            <Label
+                                x:Name="PasswordChevron"
+                                Grid.Column="2"
+                                Text="›"
+                                FontSize="26"
+                                TextColor="{DynamicResource AppMuted}"
+                                VerticalOptions="Center" />
+
+                        </Grid>
+
+                        <VerticalStackLayout
+                            x:Name="PasswordPanel"
+                            IsVisible="False"
+                            Spacing="12">
+
+                            <BoxView
+                                HeightRequest="1"
+                                Color="{DynamicResource AppBorder}"
+                                BackgroundColor="{DynamicResource AppBorder}" />
+
+                            <Label Text="Current password" />
+
+                            <Entry
+                                x:Name="CurrentPasswordEntry"
+                                IsPassword="True"
+                                Placeholder="Current password" />
+
+                            <Label Text="New password" />
+
+                            <Entry
+                                x:Name="NewPasswordEntry"
+                                IsPassword="True"
+                                Placeholder="New password"
+                                TextChanged="OnPasswordTextChanged" />
+
+                            <Label Text="Confirm new password" />
+
+                            <Entry
+                                x:Name="ConfirmPasswordEntry"
+                                IsPassword="True"
+                                Placeholder="Confirm new password"
+                                TextChanged="OnPasswordTextChanged" />
+
+                            <Label
+                                x:Name="PasswordValidation"
+                                IsVisible="False"
+                                FontSize="12"
+                                Text="Passwords do not match."
+                                TextColor="{DynamicResource AppDanger}" />
+
+                            <Grid
+                                ColumnDefinitions="*,*"
+                                ColumnSpacing="12">
+
+                                <Button
+                                    Text="Cancel"
+                                    Style="{StaticResource ProfileCancelStyle}"
+                                    Clicked="OnCancelPasswordClicked" />
+
+                                <Button
+                                    x:Name="SavePasswordButton"
+                                    Grid.Column="1"
+                                    Text="Save password"
+                                    HeightRequest="44"
+                                    HorizontalOptions="Fill"
+                                    Clicked="OnSavePasswordClicked" />
+
+                            </Grid>
+
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Operation result -->
+
+                <ActivityIndicator
+                    x:Name="ProfileLoading"
+                    IsVisible="False"
+                    IsRunning="False"
+                    Color="{DynamicResource AppAccentForeground}" />
+
+                <Label
+                    x:Name="ProfileMessage"
+                    IsVisible="False"
+                    FontSize="13"
+                    HorizontalTextAlignment="Center" />
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- Fixed service status -->
+
+        
+
+        <!-- Accent picker overlay -->
+
+        <Grid
+            x:Name="AccentPickerOverlay"
+            IsVisible="False"
+            ZIndex="100">
+
+            <BoxView
+                Color="Transparent"
+                BackgroundColor="Transparent">
+
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Tapped="OnAccentPickerDismissed" />
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <Border
+                Margin="20,6,20,0"
+                Padding="16"
+                HorizontalOptions="Fill"
+                VerticalOptions="Start"
+                BackgroundColor="{DynamicResource AppSurface}"
+                Stroke="{DynamicResource AppBorderBrush}"
+                StrokeThickness="1">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <Label
+                            Text="Accent color"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            VerticalOptions="Center" />
+
+                        <Button
+                            Grid.Column="1"
+                            Text="×"
+                            FontSize="22"
+                            Padding="0"
+                            WidthRequest="28"
+                            HeightRequest="28"
+                            MinimumWidthRequest="28"
+                            MinimumHeightRequest="28"
+                            BackgroundColor="Transparent"
+                            BorderWidth="0"
+                            TextColor="{DynamicResource AppMuted}"
+                            Clicked="OnAccentPickerCloseClicked" />
+
+                    </Grid>
+
+                    <Grid
+                        ColumnDefinitions="*,*,*,*,*"
+                        ColumnSpacing="8">
+
+                        <Button
+                            x:Name="WhiteAccentButton"
+                            Style="{StaticResource ProfileAccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchWhite}"
+                            TextColor="{DynamicResource AppSwatchWhiteText}"
+                            CommandParameter="White"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            x:Name="BlackAccentButton"
+                            Grid.Column="1"
+                            Style="{StaticResource ProfileAccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchBlack}"
+                            TextColor="{DynamicResource AppSwatchBlackText}"
+                            CommandParameter="Black"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            x:Name="PurpleAccentButton"
+                            Grid.Column="2"
+                            Style="{StaticResource ProfileAccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchPurple}"
+                            TextColor="{DynamicResource AppSwatchPurpleText}"
+                            CommandParameter="Purple"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            x:Name="EmeraldAccentButton"
+                            Grid.Column="3"
+                            Style="{StaticResource ProfileAccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchEmerald}"
+                            TextColor="{DynamicResource AppSwatchEmeraldText}"
+                            CommandParameter="Emerald"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            x:Name="AmberAccentButton"
+                            Grid.Column="4"
+                            Style="{StaticResource ProfileAccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchAmber}"
+                            TextColor="{DynamicResource AppSwatchAmberText}"
+                            CommandParameter="Amber"
+                            Clicked="OnAccentSelected" />
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

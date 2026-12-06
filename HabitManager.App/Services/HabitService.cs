@@ -22,6 +22,10 @@ public class HabitService(HabitApiClient apiClient)
     public IReadOnlyList<Habit> Habits => _owner == apiClient.CurrentUserId ? _habits : [];
     public Guid? BlockedHabitId { get; private set; }
     public bool RequiresSignIn { get; private set; }
+    
+    public bool IsSynchronizing { get; private set; }
+
+    public event Action? SyncActivityChanged;
 
     private string Account() => !string.IsNullOrWhiteSpace(apiClient.CurrentUserId)
         ? apiClient.CurrentUserId! : throw new InvalidOperationException("Sign in to access habits.");
@@ -33,6 +37,7 @@ public class HabitService(HabitApiClient apiClient)
         _snapshotText = null;
         BlockedHabitId = null;
         RequiresSignIn = false;
+        IsSynchronizing = false;
         StatusText = "";
         Changed?.Invoke();
     }
@@ -70,7 +75,7 @@ public class HabitService(HabitApiClient apiClient)
                     _owner == user ? BlockedHabitId : null, _owner == user && RequiresSignIn);
             else
             {
-                await SyncCoreAsync(user, store, CancellationToken.None);
+                await SyncCoreImplementationAsync(user, store, CancellationToken.None);
                 if (apiClient.CurrentUserId == user && !await store.HasServerSnapshotAsync())
                     throw new InvalidOperationException("No list has been downloaded yet. " + StatusText);
                 return;
@@ -145,7 +150,42 @@ public class HabitService(HabitApiClient apiClient)
         ex is SyncApiException a && (a.Status is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests ||
             (int)a.Status >= 500);
 
-    private async Task SyncCoreAsync(string user, OfflineHabitStore store, CancellationToken ct)
+    private async Task SyncCoreAsync(
+        string user,
+        OfflineHabitStore store,
+        CancellationToken ct)
+    {
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            if (apiClient.CurrentUserId != user)
+            {
+                return;
+            }
+
+            IsSynchronizing = true;
+            SyncActivityChanged?.Invoke();
+        });
+
+        try
+        {
+            await SyncCoreImplementationAsync(user, store, ct);
+        }
+        finally
+        {
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                if (apiClient.CurrentUserId != user)
+                {
+                    return;
+                }
+
+                IsSynchronizing = false;
+                SyncActivityChanged?.Invoke();
+            });
+        }
+    }
+    
+    private async Task SyncCoreImplementationAsync(string user, OfflineHabitStore store, CancellationToken ct)
     {
         var queue = await store.GetPendingChangesAsync();
         var ack = new List<int>();
@@ -217,7 +257,7 @@ public class HabitService(HabitApiClient apiClient)
         try
         {
             if (apiClient.CurrentUserId == user)
-                await SyncCoreAsync(user, await OfflineHabitStore.OpenAsync(user), CancellationToken.None);
+                await SyncCoreImplementationAsync(user, await OfflineHabitStore.OpenAsync(user), CancellationToken.None);
         }
         catch (Exception ex)
         {

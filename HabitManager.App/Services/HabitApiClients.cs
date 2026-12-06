@@ -12,6 +12,8 @@ public partial class HabitApiClient
     
     public string? CurrentNickname { get; private set; }
     
+    public string? CurrentEmail { get; private set; }
+    
     public string? CurrentUserId { get; private set; }
     
     public void RestoreDisplayName(string nickname)
@@ -38,6 +40,7 @@ public partial class HabitApiClient
         _httpClient.DefaultRequestHeaders.Authorization = null;
         CurrentNickname = null;
         CurrentUserId = null;
+        CurrentEmail = null;
 
         try
         {
@@ -80,6 +83,7 @@ public partial class HabitApiClient
 
             CurrentUserId = profile.UserId;
             CurrentNickname = profile.Nickname?.Trim();
+            CurrentEmail = profile.Email ?? email.Trim();
             _httpClient.DefaultRequestHeaders.Authorization = authorization;
             await RememberOfflineSessionAsync(profile.Nickname ?? string.Empty);
         }

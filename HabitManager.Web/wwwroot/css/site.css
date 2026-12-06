@@ -1866,3 +1866,78 @@ body > header {
     font-size: 1rem;
   }
 }
+
+/* =========================================
+   Completion date selector
+   ========================================= */
+
+.habit-completion-date {
+  margin-bottom: 20px;
+}
+
+.habit-completion-date-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+
+  width: 100%;
+  max-width: 360px;
+}
+
+.habit-completion-date-controls .form-control {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+
+  padding: 10px 14px;
+
+  background-color: var(--app-background);
+  color: var(--app-text);
+
+  cursor: pointer;
+}
+
+.habit-completion-date-controls .btn {
+  flex-shrink: 0;
+  min-height: 42px;
+}
+
+/* =========================================
+   Selectable completion history dates
+   ========================================= */
+
+.habit-history-date {
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.habit-history-date:hover {
+  color: var(--app-link);
+  text-decoration: underline;
+}
+
+.habit-history-date:focus-visible {
+  outline: 2px solid var(--app-link);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* =========================================
+   Responsive completion date selector
+   ========================================= */
+
+@media (max-width: 575.98px) {
+
+  .habit-completion-date-controls {
+    max-width: none;
+  }
+
+}

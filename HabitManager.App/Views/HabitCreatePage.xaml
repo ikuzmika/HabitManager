@@ -4,82 +4,556 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:viewModels="clr-namespace:HabitManager.App.ViewModels"
-    xmlns:controls="using:HabitManager.App.Controls"
     x:Class="HabitManager.App.Views.HabitCreatePage"
     x:DataType="viewModels:HabitCreateViewModel"
-    Title="New habit">
-    
-    <ContentPage.ToolbarItems>
-        <controls:ThemeToolbarItem />
-    </ContentPage.ToolbarItems>
+    Title="Add habit"
+    Shell.BackgroundColor="{DynamicResource AppBackground}"
+    Shell.ForegroundColor="{DynamicResource AppText}"
+    Shell.TitleColor="{DynamicResource AppText}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20"
-                             Spacing="12">
+    <ContentPage.Resources>
 
-            <Label Text="Name" />
+        <Style x:Key="AccentCircleStyle"
+               TargetType="Button">
 
-            <Entry
-                Text="{Binding Name, Mode=TwoWay}"
-                Placeholder="Enter the name of the habit" />
+            <Setter Property="WidthRequest" Value="40"/>
+            <Setter Property="HeightRequest" Value="40"/>
+            <Setter Property="MinimumWidthRequest" Value="40"/>
+            <Setter Property="MinimumHeightRequest" Value="40"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="BorderWidth" Value="1"/>
+            <Setter Property="BorderColor" Value="#888888"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="HorizontalOptions" Value="Center"/>
+            <Setter Property="VerticalOptions" Value="Center"/>
 
-            <Label Text="Description" />
+        </Style>
 
-            <Editor
-                Text="{Binding Description, Mode=TwoWay}"
-                Placeholder="Enter the description of the habit"
-                AutoSize="TextChanges"
-                MinimumHeightRequest="100" />
+        <Style x:Key="FormDividerStyle"
+               TargetType="BoxView">
+
+            <Setter Property="HeightRequest" Value="1"/>
+            <Setter Property="Color"
+                    Value="{DynamicResource AppBorder}"/>
+            <Setter Property="BackgroundColor"
+                    Value="{DynamicResource AppBorder}"/>
+
+        </Style>
+
+        <Style x:Key="FormFieldStyle"
+               TargetType="Border">
+
+            <Setter Property="BackgroundColor"
+                    Value="{DynamicResource AppBackground}"/>
+            <Setter Property="Stroke"
+                    Value="{DynamicResource AppBorderBrush}"/>
+            <Setter Property="StrokeThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,4"/>
+
+        </Style>
+
+        <Style x:Key="ScheduleButtonStyle"
+               TargetType="Button">
+
+            <Setter Property="HeightRequest" Value="44"/>
+            <Setter Property="MinimumHeightRequest" Value="44"/>
+            <Setter Property="MinimumWidthRequest" Value="0"/>
+            <Setter Property="HorizontalOptions" Value="Fill"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderWidth" Value="1"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Setter Property="FontSize" Value="13"/>
+
+        </Style>
+
+        <Style x:Key="DayButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ScheduleButtonStyle}">
+
+            <Setter Property="HeightRequest" Value="40"/>
+            <Setter Property="MinimumHeightRequest" Value="40"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <!-- Navigation bar -->
+
+    <Shell.TitleView>
+
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="8"
+              HorizontalOptions="Fill"
+              VerticalOptions="Center">
 
             <Label
-                Text="Frequency"
-                FontAttributes="Bold" />
+                Text="Add habit"
+                FontSize="20"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}"
+                VerticalOptions="Center"/>
 
-            <HorizontalStackLayout Spacing="12">
-                <Label
-                    Text="Every day"
-                    VerticalOptions="Center" />
+            <HorizontalStackLayout
+                Grid.Column="1"
+                Spacing="0"
+                HorizontalOptions="End"
+                VerticalOptions="Center">
 
-                <Switch
-                    IsToggled="{Binding Schedule.IsDaily, Mode=TwoWay}" />
+                <Grid WidthRequest="44"
+                      HeightRequest="44"
+                      SemanticProperties.Description="Accent color">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnAccentPickerClicked"/>
+                    </Grid.GestureRecognizers>
+
+                    <Border
+                        WidthRequest="28"
+                        HeightRequest="28"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        BackgroundColor="{DynamicResource AppAccent}"
+                        Stroke="#888888"
+                        StrokeThickness="1"
+                        InputTransparent="True">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14"/>
+                        </Border.StrokeShape>
+
+                    </Border>
+
+                </Grid>
+
+                <ImageButton
+                    Style="{StaticResource NavigationIconStyle}"
+                    Source="{AppThemeBinding Light=nav_bulb_on.png,
+                                             Dark=nav_bulb_off.png}"
+                    SemanticProperties.Description="Change theme"
+                    Clicked="OnThemeClicked"/>
+
             </HorizontalStackLayout>
 
+        </Grid>
+
+    </Shell.TitleView>
+
+    <!-- Main content -->
+
+    <Grid x:Name="PageLayout">
+
+        <ScrollView
+            x:Name="FormScroll"
+            SizeChanged="OnFormSizeChanged">
+
             <VerticalStackLayout
-                IsVisible="{Binding Schedule.IsSelectedDays}"
-                Spacing="4">
+                x:Name="FormContent"
+                Margin="20"
+                MaximumWidthRequest="600"
+                HorizontalOptions="Center"
+                Spacing="16">
 
-                <Label Text="Select the days:" />
+                <!-- Heading -->
 
-                <VerticalStackLayout
-                    BindableLayout.ItemsSource="{Binding Schedule.Days}">
+                <Label
+                    Text="Create a new habit"
+                    FontSize="26"
+                    FontAttributes="Bold"
+                    TextColor="{DynamicResource AppText}"/>
 
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="viewModels:ScheduleDayViewModel">
+                <Label
+                    Text="Set up a habit and choose when you want to complete it."
+                    FontSize="14"
+                    TextColor="{DynamicResource AppMuted}"/>
 
-                            <HorizontalStackLayout Spacing="8">
-                                <CheckBox
-                                    IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                <!-- Form card -->
+
+                <Border
+                    Padding="18"
+                    StrokeThickness="1"
+                    Stroke="{DynamicResource AppBorderBrush}"
+                    BackgroundColor="{DynamicResource AppSurface}">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12"/>
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="16">
+
+                        <!-- Habit name -->
+
+                        <VerticalStackLayout Spacing="8">
+
+                            <HorizontalStackLayout Spacing="4">
 
                                 <Label
-                                    Text="{Binding Name}"
-                                    VerticalOptions="Center" />
+                                    Text="Habit name"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppText}"/>
+
+                                <Label
+                                    Text="*"
+                                    FontSize="14"
+                                    TextColor="{DynamicResource AppAccentForeground}"/>
+
                             </HorizontalStackLayout>
 
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+                            <Border
+                                Style="{StaticResource FormFieldStyle}">
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8"/>
+                                </Border.StrokeShape>
+
+                                <Entry
+                                    Text="{Binding Name, Mode=TwoWay}"
+                                    Placeholder="e.g. Morning workout"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource AppText}"
+                                    PlaceholderColor="{DynamicResource AppMuted}"
+                                    MinimumHeightRequest="44"
+                                    TextChanged="OnFormTextChanged"/>
+
+                            </Border>
+
+                        </VerticalStackLayout>
+
+                        <!-- Description -->
+
+                        <VerticalStackLayout Spacing="8">
+
+                            <Grid ColumnDefinitions="*,Auto">
+
+                                <Label
+                                    Text="Description"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppText}"/>
+
+                                <Label
+                                    Grid.Column="1"
+                                    Text="Optional"
+                                    FontSize="12"
+                                    TextColor="{DynamicResource AppMuted}"
+                                    VerticalOptions="Center"/>
+
+                            </Grid>
+
+                            <Border
+                                Style="{StaticResource FormFieldStyle}">
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8"/>
+                                </Border.StrokeShape>
+
+                                <Editor
+                                    Text="{Binding Description, Mode=TwoWay}"
+                                    Placeholder="Describe your habit..."
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource AppText}"
+                                    PlaceholderColor="{DynamicResource AppMuted}"
+                                    AutoSize="TextChanges"
+                                    MinimumHeightRequest="100"
+                                    TextChanged="OnFormTextChanged"/>
+
+                            </Border>
+
+                        </VerticalStackLayout>
+
+                        <BoxView
+                            Style="{StaticResource FormDividerStyle}"/>
+
+                        <!-- Schedule heading -->
+
+                        <HorizontalStackLayout Spacing="8">
+
+                            <Path
+                                WidthRequest="18"
+                                HeightRequest="18"
+                                Aspect="Uniform"
+                                Stroke="{DynamicResource AppMutedBrush}"
+                                StrokeThickness="1.5"
+                                VerticalOptions="Center"
+                                Data="M 3,5 L 21,5 L 21,22 L 3,22 Z
+                                      M 3,10 L 21,10
+                                      M 7,2 L 7,7
+                                      M 17,2 L 17,7
+                                      M 7,14 L 9,14
+                                      M 12,14 L 14,14
+                                      M 17,14 L 19,14
+                                      M 7,18 L 9,18
+                                      M 12,18 L 14,18"/>
+
+                            <Label
+                                Text="Schedule"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                TextColor="{DynamicResource AppText}"
+                                VerticalOptions="Center"/>
+
+                        </HorizontalStackLayout>
+
+                        <!-- Schedule mode -->
+
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="8">
+
+                            <Button
+                                x:Name="EveryDayButton"
+                                Style="{StaticResource ScheduleButtonStyle}"
+                                Text="Every day"
+                                CommandParameter="Daily"
+                                Clicked="OnScheduleModeClicked"/>
+
+                            <Button
+                                x:Name="SelectedDaysButton"
+                                Grid.Column="1"
+                                Style="{StaticResource ScheduleButtonStyle}"
+                                Text="Selected days"
+                                CommandParameter="SelectedDays"
+                                Clicked="OnScheduleModeClicked"/>
+
+                        </Grid>
+
+                        <!-- Weekday buttons -->
+
+                        <Grid ColumnDefinitions="*,*,*,*,*,*,*"
+                              ColumnSpacing="4">
+
+                            <Button
+                                x:Name="MondayButton"
+                                Style="{StaticResource DayButtonStyle}"
+                                Text="Mon"
+                                Clicked="OnDayClicked"/>
+
+                            <Button
+                                x:Name="TuesdayButton"
+                                Grid.Column="1"
+                                Style="{StaticResource DayButtonStyle}"
+                                Text="Tue"
+                                Clicked="OnDayClicked"/>
+
+                            <Button
+                                x:Name="WednesdayButton"
+                                Grid.Column="2"
+                                Style="{StaticResource DayButtonStyle}"
+                                Text="Wed"
+                                Clicked="OnDayClicked"/>
+
+                            <Button
+                                x:Name="ThursdayButton"
+                                Grid.Column="3"
+                                Style="{StaticResource DayButtonStyle}"
+                                Text="Thu"
+                                Clicked="OnDayClicked"/>
+
+                            <Button
+                                x:Name="FridayButton"
+                                Grid.Column="4"
+                                Style="{StaticResource DayButtonStyle}"
+                                Text="Fri"
+                                Clicked="OnDayClicked"/>
+
+                            <Button
+                                x:Name="SaturdayButton"
+                                Grid.Column="5"
+                                Style="{StaticResource DayButtonStyle}"
+                                Text="Sat"
+                                Clicked="OnDayClicked"/>
+
+                            <Button
+                                x:Name="SundayButton"
+                                Grid.Column="6"
+                                Style="{StaticResource DayButtonStyle}"
+                                Text="Sun"
+                                Clicked="OnDayClicked"/>
+
+                        </Grid>
+
+                        <Label
+                            x:Name="ScheduleHint"
+                            FontSize="12"
+                            TextColor="{DynamicResource AppMuted}"/>
+
+                        <!-- Validation error -->
+
+                        <Label
+                            Text="{Binding ErrorMessage}"
+                            FontSize="13"
+                            TextColor="{DynamicResource AppDanger}">
+
+                            <Label.Triggers>
+
+                                <DataTrigger
+                                    TargetType="Label"
+                                    Binding="{Binding ErrorMessage}"
+                                    Value="">
+
+                                    <Setter
+                                        Property="IsVisible"
+                                        Value="False"/>
+
+                                </DataTrigger>
+
+                            </Label.Triggers>
+
+                        </Label>
+
+                        <BoxView
+                            Style="{StaticResource FormDividerStyle}"/>
+
+                        <!-- Form actions -->
+
+                        <VerticalStackLayout Spacing="8">
+
+                            <Button
+                                Text="+ Create habit"
+                                HeightRequest="44"
+                                HorizontalOptions="Fill"
+                                Clicked="OnCreateClicked"/>
+
+                            <Button
+                                Text="Cancel"
+                                HeightRequest="44"
+                                HorizontalOptions="Fill"
+                                BackgroundColor="{DynamicResource AppBackground}"
+                                TextColor="{DynamicResource AppText}"
+                                BorderColor="{DynamicResource AppBorder}"
+                                Clicked="OnCancelClicked"/>
+
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- Accent picker overlay -->
+
+        <Grid x:Name="AccentPickerOverlay"
+              IsVisible="False"
+              ZIndex="100">
+
+            <BoxView
+                Color="Transparent"
+                BackgroundColor="Transparent">
+
+                <BoxView.GestureRecognizers>
+
+                    <TapGestureRecognizer
+                        Tapped="OnAccentPickerDismissed"/>
+
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <Border
+                Margin="20,6,20,0"
+                Padding="16"
+                HorizontalOptions="Fill"
+                VerticalOptions="Start"
+                BackgroundColor="{DynamicResource AppSurface}"
+                Stroke="{DynamicResource AppBorderBrush}"
+                StrokeThickness="1">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <Label
+                            Text="Accent color"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            TextColor="{DynamicResource AppText}"
+                            VerticalOptions="Center"/>
+
+                        <Button
+                            Grid.Column="1"
+                            Style="{StaticResource AccentCircleStyle}"
+                            Text="×"
+                            FontSize="22"
+                            FontAttributes="None"
+                            TextColor="{DynamicResource AppMuted}"
+                            BackgroundColor="Transparent"
+                            BorderWidth="0"
+                            WidthRequest="28"
+                            HeightRequest="28"
+                            MinimumWidthRequest="28"
+                            MinimumHeightRequest="28"
+                            SemanticProperties.Description="Close"
+                            Clicked="OnAccentPickerCloseClicked"/>
+
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*,*,*,*"
+                          ColumnSpacing="8">
+
+                        <Button
+                            x:Name="WhiteAccentButton"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchWhite}"
+                            TextColor="{DynamicResource AppSwatchWhiteText}"
+                            CommandParameter="White"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="BlackAccentButton"
+                            Grid.Column="1"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchBlack}"
+                            TextColor="{DynamicResource AppSwatchBlackText}"
+                            CommandParameter="Black"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="PurpleAccentButton"
+                            Grid.Column="2"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchPurple}"
+                            TextColor="{DynamicResource AppSwatchPurpleText}"
+                            CommandParameter="Purple"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="EmeraldAccentButton"
+                            Grid.Column="3"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchEmerald}"
+                            TextColor="{DynamicResource AppSwatchEmeraldText}"
+                            CommandParameter="Emerald"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="AmberAccentButton"
+                            Grid.Column="4"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchAmber}"
+                            TextColor="{DynamicResource AppSwatchAmberText}"
+                            CommandParameter="Amber"
+                            Clicked="OnAccentSelected"/>
+
+                    </Grid>
 
                 </VerticalStackLayout>
-            </VerticalStackLayout>
-            
-            <Label
-                Text="{Binding ErrorMessage}"
-                TextColor="Red" />
 
-            <Button
-                Text="Create"
-                Clicked="OnCreateClicked" />
+            </Border>
 
-        </VerticalStackLayout>
-    </ScrollView>
+        </Grid>
+
+    </Grid>
 
 </ContentPage>

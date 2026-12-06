@@ -403,6 +403,10 @@ public class HabitsController(HabitApiClient api) : Controller
             return RedirectToAction(nameof(Details), new { id });
         }
 
+        var selectedDate = date.Value.ToString(
+            "yyyy-MM-dd",
+            System.Globalization.CultureInfo.InvariantCulture);
+
         var token = await HttpContext.GetTokenAsync(
             IdentityConstants.ApplicationScheme, "access_token");
 
@@ -411,10 +415,11 @@ public class HabitsController(HabitApiClient api) : Controller
 
         try
         {
-            await api.CompleteHabitAsync(id, date.Value, token, cancellationToken);
+            await api.CompleteHabitAsync(
+                id, date.Value, token, cancellationToken);
 
-            TempData["Success"] = "Habit marked as completed for today.";
-            return RedirectToAction(nameof(Index));
+            TempData["Success"] =
+                "Habit marked as completed.";
         }
         catch (HttpRequestException ex)
             when (ex.StatusCode == HttpStatusCode.Unauthorized)
@@ -424,26 +429,34 @@ public class HabitsController(HabitApiClient api) : Controller
         catch (HttpRequestException ex)
             when (ex.StatusCode == HttpStatusCode.NotFound)
         {
-            return HabitDetailsError(404, "Habit not found.");
+            TempData["Error"] = "Habit not found.";
         }
         catch (HttpRequestException ex)
-            when (ex.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Conflict)
+            when (ex.StatusCode is HttpStatusCode.BadRequest
+                      or HttpStatusCode.Conflict)
         {
             TempData["Error"] =
                 "This completion could not be added. Check whether the habit is archived or already completed.";
         }
         catch (HttpRequestException)
         {
-            TempData["Error"] = "Could not confirm that the completion was saved.";
+            TempData["Error"] =
+                "Could not confirm that the completion was saved.";
         }
         catch (OperationCanceledException)
             when (!cancellationToken.IsCancellationRequested)
         {
-            TempData["Error"] = "The API did not respond in time.";
+            TempData["Error"] =
+                "The API did not respond in time.";
         }
 
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectToAction(nameof(Details), new
+        {
+            id,
+            date = selectedDate
+        });
     }
+    
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UndoCompletion(
@@ -456,14 +469,24 @@ public class HabitsController(HabitApiClient api) : Controller
             TempData["Error"] = "A valid completion date is required.";
             return RedirectToAction(nameof(Details), new { id });
         }
+
+        var selectedDate = date.Value.ToString(
+            "yyyy-MM-dd",
+            System.Globalization.CultureInfo.InvariantCulture);
+
         var token = await HttpContext.GetTokenAsync(
             IdentityConstants.ApplicationScheme, "access_token");
+
         if (string.IsNullOrWhiteSpace(token))
             return await LoginAgainAsync();
+
         try
         {
-            await api.UndoCompletionAsync(id, date.Value, token, cancellationToken);
-            TempData["Success"] = "Habit completion removed.";
+            await api.UndoCompletionAsync(
+                id, date.Value, token, cancellationToken);
+
+            TempData["Success"] =
+                "Habit completion removed.";
         }
         catch (HttpRequestException ex)
             when (ex.StatusCode == HttpStatusCode.Unauthorized)
@@ -473,18 +496,26 @@ public class HabitsController(HabitApiClient api) : Controller
         catch (HttpRequestException ex)
             when (ex.StatusCode == HttpStatusCode.NotFound)
         {
-            return HabitDetailsError(404, "Habit or completion not found.");
+            TempData["Error"] =
+                "Habit or completion not found.";
         }
         catch (HttpRequestException)
         {
-            TempData["Error"] = "Could not confirm that the completion was removed.";
+            TempData["Error"] =
+                "Could not confirm that the completion was removed.";
         }
         catch (OperationCanceledException)
             when (!cancellationToken.IsCancellationRequested)
         {
-            TempData["Error"] = "The API did not respond in time.";
+            TempData["Error"] =
+                "The API did not respond in time.";
         }
-        return RedirectToAction(nameof(Details), new { id });
+
+        return RedirectToAction(nameof(Details), new
+        {
+            id,
+            date = selectedDate
+        });
     }
 
     private async Task<IActionResult> LoginAgainAsync()

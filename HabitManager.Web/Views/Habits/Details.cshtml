@@ -9,8 +9,8 @@
     var errorMessage = loadError ?? actionError;
 
     var isArchived = loadError is null
-        && Model is not null
-        && Model.IsArchived;
+                     && Model is not null
+                     && Model.IsArchived;
 
     var weekDays = new[]
     {
@@ -76,8 +76,8 @@
                 </h2>
 
                 <p class="habit-details-description">@(string.IsNullOrWhiteSpace(Model.Description)
-                    ? "No description provided."
-                    : Model.Description)</p>
+                        ? "No description provided."
+                        : Model.Description)</p>
 
             </div>
 
@@ -98,7 +98,7 @@
                     @foreach (var day in weekDays)
                     {
                         var isScheduled = Model.Schedule.IsDaily
-                            || Model.Schedule.Days.Contains(day);
+                                              || Model.Schedule.Days.Contains(day);
 
                         <span class="habit-week-day @(isScheduled ? "scheduled" : "")"
                               title="@(isScheduled ? $"{day}: scheduled" : $"{day}: not scheduled")">
@@ -146,17 +146,50 @@
 
             <div class="habit-details-section">
 
+                @if (!Model.IsArchived)
+                {
+                    <div class="habit-completion-date">
+
+                        <label for="completion-date"
+                               class="habit-details-label">
+                            Completion date
+                        </label>
+
+                        <div class="habit-completion-date-controls">
+
+                            <input type="date"
+                                   id="completion-date"
+                                   name="date"
+                                   form="habit-completion-form"
+                                   class="form-control"
+                                   required/>
+
+                            <button type="button"
+                                    id="completion-today-button"
+                                    class="btn btn-outline-primary">
+                                Today
+                            </button>
+
+                        </div>
+
+                    </div>
+                }
+
                 <div class="habit-details-status">
 
                     @if (Model.IsArchived)
                     {
                         <span class="habit-archived-status">
-                            Archived habit
-                        </span>
+                Archived habit
+            </span>
                     }
                     else
                     {
-                        @await Html.PartialAsync("_HabitStatus", Model)
+                        <span id="selected-date-status"
+                              class="habit-completion-status text-bg-light"
+                              aria-live="polite">
+                Select a completion date
+            </span>
                     }
 
                 </div>
@@ -170,26 +203,14 @@
                               asp-antiforgery="true"
                               method="post"
                               id="habit-completion-form"
-                              data-completed-dates="@(string.Join(",", Model.Completions.Select(c => c.Date.ToString("yyyy-MM-dd"))))">
-
-                            <input type="hidden" name="date" />
-
-                            <button type="submit"
-                                    id="complete-button"
-                                    class="btn btn-primary d-none">
-
-                                Complete today
-
-                            </button>
+                              data-undo-url="@Url.Action("UndoCompletion", new { id = Model.Id })"
+                              data-completed-dates="@(string.Join(",", Model.Completions.Select(c => c.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))))">
 
                             <button type="submit"
-                                    id="undo-button"
-                                    class="btn btn-outline-primary d-none"
-                                    asp-action="UndoCompletion"
-                                    asp-route-id="@Model.Id">
-
-                                Undo completion
-
+                                    id="completion-button"
+                                    class="btn btn-primary"
+                                    disabled>
+                                Mark as completed
                             </button>
 
                         </form>
@@ -201,9 +222,7 @@
 
                             <button type="submit"
                                     class="btn btn-outline-danger">
-
                                 Archive habit
-
                             </button>
 
                         </form>
@@ -218,16 +237,12 @@
 
                             <button type="submit"
                                     class="btn btn-primary">
-
                                 Restore habit
-
                             </button>
 
                         </form>
                     }
-
                 </div>
-
             </div>
 
         </section>
@@ -255,7 +270,7 @@
                 <ul class="habit-history-list">
 
                     @foreach (var completion in Model.Completions
-                        .OrderByDescending(c => c.Date))
+                                      .OrderByDescending(c => c.Date))
                     {
                         <li class="habit-history-item">
 
@@ -264,11 +279,27 @@
                                 ✓
                             </span>
 
-                            <span>
-                                @completion.Date.ToString(
-                                    "dd MMMM yyyy",
-                                    CultureInfo.InvariantCulture)
-                            </span>
+                            @if (Model.IsArchived)
+                            {
+                                <span>
+                                    @completion.Date.ToString(
+                                        "dd MMMM yyyy",
+                                        CultureInfo.InvariantCulture)
+                                </span>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="habit-history-date"
+                                        data-completion-date="@completion.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                                        title="Select this completion date">
+
+                                    @completion.Date.ToString(
+                                        "dd MMMM yyyy",
+                                        CultureInfo.InvariantCulture)
+
+                                </button>
+                            }
 
                         </li>
                     }
@@ -283,24 +314,153 @@
 
 @section Scripts {
     <script>
-        const form = document.getElementById("habit-completion-form");
+        (() => {
+            const form = document.getElementById(
+                "habit-completion-form");
 
-        if (form) {
-            const now = new Date();
+            if (!form) {
+                return;
+            }
 
-            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            const dateInput = document.getElementById(
+                "completion-date");
 
-            form.querySelector('[name="date"]').value = today;
+            const todayButton = document.getElementById(
+                "completion-today-button");
 
-            const completed = form.dataset.completedDates
-                .split(",")
-                .includes(today);
+            const completionButton = document.getElementById(
+                "completion-button");
 
-            document.getElementById("complete-button")
-                .classList.toggle("d-none", completed);
+            const status = document.getElementById(
+                "selected-date-status");
 
-            document.getElementById("undo-button")
-                .classList.toggle("d-none", !completed);
-        }
+            const completeUrl = form.action;
+            const undoUrl = form.dataset.undoUrl;
+
+            const completedDates = new Set(
+                form.dataset.completedDates
+                    .split(",")
+                    .filter(Boolean)
+            );
+
+            function getToday() {
+                const now = new Date();
+
+                const year = now.getFullYear();
+
+                const month = String(now.getMonth() + 1)
+                    .padStart(2, "0");
+
+                const day = String(now.getDate())
+                    .padStart(2, "0");
+
+                return `${year}-${month}-${day}`;
+            }
+
+            function updateCompletionState() {
+                const selectedDate = dateInput.value;
+
+                const isValid =
+                    selectedDate !== "" &&
+                    dateInput.validity.valid;
+
+                completionButton.disabled = !isValid;
+
+                if (!isValid) {
+                    status.textContent =
+                        "Select a completion date";
+
+                    status.classList.remove("text-bg-success");
+                    status.classList.add("text-bg-light");
+
+                    completionButton.textContent =
+                        "Mark as completed";
+
+                    completionButton.classList.remove(
+                        "btn-outline-primary");
+
+                    completionButton.classList.add(
+                        "btn-primary");
+
+                    form.action = completeUrl;
+
+                    return;
+                }
+
+                const isCompleted =
+                    completedDates.has(selectedDate);
+
+                status.textContent = isCompleted
+                    ? "Completed on selected date"
+                    : "Not completed on selected date";
+
+                status.classList.toggle(
+                    "text-bg-success", isCompleted);
+
+                status.classList.toggle(
+                    "text-bg-light", !isCompleted);
+
+                completionButton.textContent = isCompleted
+                    ? "Undo completion"
+                    : "Mark as completed";
+
+                completionButton.classList.toggle(
+                    "btn-primary", !isCompleted);
+
+                completionButton.classList.toggle(
+                    "btn-outline-primary", isCompleted);
+
+                form.action = isCompleted
+                    ? undoUrl
+                    : completeUrl;
+            }
+
+            function selectDate(date) {
+                dateInput.value = date;
+                updateCompletionState();
+            }
+
+            const parameters = new URLSearchParams(
+                window.location.search);
+
+            const savedDate = parameters.get("date");
+
+            dateInput.value = savedDate || getToday();
+
+            if (!dateInput.value) {
+                dateInput.value = getToday();
+            }
+
+            dateInput.addEventListener(
+                "input", updateCompletionState);
+
+            dateInput.addEventListener(
+                "change", updateCompletionState);
+
+            todayButton.addEventListener("click", () => {
+                selectDate(getToday());
+            });
+
+            document.querySelectorAll(
+                ".habit-history-date"
+            ).forEach(button => {
+                button.addEventListener("click", () => {
+                    selectDate(button.dataset.completionDate);
+                });
+            });
+
+            form.addEventListener("submit", event => {
+                updateCompletionState();
+
+                if (completionButton.disabled) {
+                    event.preventDefault();
+                    return;
+                }
+
+                completionButton.disabled = true;
+            });
+
+            updateCompletionState();
+        })();
     </script>
 }

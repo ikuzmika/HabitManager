@@ -4,59 +4,509 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:viewModels="clr-namespace:HabitManager.App.ViewModels"
-    xmlns:domain="clr-namespace:HabitManager.Domain;assembly=HabitManager.Domain"
-    xmlns:controls="clr-namespace:HabitManager.App.Controls"
     x:Class="HabitManager.App.Views.ArchivedHabitsPage"
     x:DataType="viewModels:ArchivedHabitsViewModel"
-    Title="Archived habits">
-    
-    <ContentPage.ToolbarItems>
-        <controls:ThemeToolbarItem />
-    </ContentPage.ToolbarItems>
+    Title="Archive"
+    Shell.BackgroundColor="{DynamicResource AppBackground}"
+    Shell.ForegroundColor="{DynamicResource AppText}"
+    Shell.TitleColor="{DynamicResource AppText}">
 
-    <Grid Padding="20"
+    <ContentPage.Resources>
+
+        <Style x:Key="AccentCircleStyle"
+               TargetType="Button">
+
+            <Setter Property="WidthRequest" Value="40"/>
+            <Setter Property="HeightRequest" Value="40"/>
+            <Setter Property="MinimumWidthRequest" Value="40"/>
+            <Setter Property="MinimumHeightRequest" Value="40"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="BorderWidth" Value="1"/>
+            <Setter Property="BorderColor" Value="#888888"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="HorizontalOptions" Value="Center"/>
+            <Setter Property="VerticalOptions" Value="Center"/>
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <!-- Navigation bar -->
+
+    <Shell.TitleView>
+
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="8"
+              HorizontalOptions="Fill"
+              VerticalOptions="Center">
+
+            <Label
+                Text="Archive"
+                FontSize="20"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}"
+                VerticalOptions="Center"/>
+
+            <HorizontalStackLayout
+                Grid.Column="1"
+                Spacing="0"
+                HorizontalOptions="End"
+                VerticalOptions="Center">
+
+                <Grid WidthRequest="44"
+                      HeightRequest="44"
+                      SemanticProperties.Description="Accent color">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnAccentPickerClicked"/>
+                    </Grid.GestureRecognizers>
+
+                    <Border
+                        WidthRequest="28"
+                        HeightRequest="28"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        BackgroundColor="{DynamicResource AppAccent}"
+                        Stroke="#888888"
+                        StrokeThickness="1"
+                        InputTransparent="True">
+                        
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14"/>
+                        </Border.StrokeShape>
+
+                    </Border>
+
+                </Grid>
+
+                <ImageButton
+                    Style="{StaticResource NavigationIconStyle}"
+                    Source="{AppThemeBinding Light=nav_bulb_on.png,
+                                             Dark=nav_bulb_off.png}"
+                    SemanticProperties.Description="Change theme"
+                    Clicked="OnThemeClicked"/>
+
+            </HorizontalStackLayout>
+
+        </Grid>
+
+    </Shell.TitleView>
+
+    <!-- Main content -->
+
+    <Grid x:Name="PageLayout"
+          Padding="20,20,20,0"
           RowDefinitions="Auto,*"
-          RowSpacing="16">
+          RowSpacing="20"
+          SizeChanged="OnPageLayoutSizeChanged">
+
+        <Label
+            Text="Archived habits"
+            FontSize="26"
+            FontAttributes="Bold"
+            TextColor="{DynamicResource AppText}"/>
+
+        <!-- Archived habits -->
 
         <CollectionView
             Grid.Row="1"
             ItemsSource="{Binding Habits}"
-            SelectionMode="None"
-            EmptyView="There are no archived habits.">
+            SelectionMode="None">
+
+            <CollectionView.ItemsLayout>
+
+                <GridItemsLayout
+                    x:Name="HabitsGridLayout"
+                    Orientation="Vertical"
+                    Span="1"
+                    HorizontalItemSpacing="16"
+                    VerticalItemSpacing="16"/>
+
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+
+                <VerticalStackLayout
+                    Spacing="16"
+                    Padding="20"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+
+                    <Path
+                        WidthRequest="40"
+                        HeightRequest="40"
+                        Aspect="Uniform"
+                        Stroke="{DynamicResource AppMutedBrush}"
+                        StrokeThickness="1.5"
+                        HorizontalOptions="Center"
+                        Data="M 2,3 H 22 V 8 H 2 Z
+                              M 4,8 V 22 H 20 V 8
+                              M 9,13 H 15"/>
+
+                    <Label
+                        Text="There are no archived habits."
+                        FontSize="14"
+                        TextColor="{DynamicResource AppMuted}"
+                        HorizontalTextAlignment="Center"/>
+
+                </VerticalStackLayout>
+
+            </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="domain:Habit">
 
-                    <Grid Padding="0,10"
-                          ColumnDefinitions="*,Auto"
+                <DataTemplate
+                    x:DataType="viewModels:HabitListItemViewModel">
+
+                    <Border
+                        Padding="18"
+                        MinimumHeightRequest="150"
+                        StrokeThickness="1"
+                        Stroke="{DynamicResource AppBorderBrush}"
+                        BackgroundColor="{DynamicResource AppSurface}">
+
+                        <Border.GestureRecognizers>
+
+                            <TapGestureRecognizer
+                                Tapped="OnHabitTapped"
+                                CommandParameter="{Binding Habit}"/>
+
+                        </Border.GestureRecognizers>
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+
+                        <Grid RowDefinitions="Auto,*,Auto,Auto"
+                              RowSpacing="10">
+
+                            <!-- Habit name -->
+
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="10">
+
+                                <Label
+                                    Text="{Binding Name}"
+                                    FontSize="20"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppAccentForeground}"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="2"
+                                    VerticalOptions="Center"/>
+
+                                <Label
+                                    Grid.Column="1"
+                                    Text="›"
+                                    FontSize="26"
+                                    TextColor="{DynamicResource AppMuted}"
+                                    VerticalOptions="Center"/>
+
+                            </Grid>
+
+                            <!-- Description -->
+
+                            <Label
+                                Grid.Row="1"
+                                Text="{Binding Description}"
+                                FontSize="14"
+                                TextColor="{DynamicResource AppMuted}"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="2"/>
+
+                            <!-- Schedule -->
+
+                            <Grid Grid.Row="2"
+                                  ColumnDefinitions="18,*"
+                                  ColumnSpacing="8">
+
+                                <Path
+                                    WidthRequest="16"
+                                    HeightRequest="16"
+                                    Aspect="Uniform"
+                                    Stroke="{DynamicResource AppMutedBrush}"
+                                    StrokeThickness="1.5"
+                                    VerticalOptions="Center"
+                                    Data="M 3,5 L 21,5 L 21,22 L 3,22 Z
+                                          M 3,10 L 21,10
+                                          M 7,2 L 7,7
+                                          M 17,2 L 17,7
+                                          M 7,14 L 9,14
+                                          M 12,14 L 14,14
+                                          M 17,14 L 19,14
+                                          M 7,18 L 9,18
+                                          M 12,18 L 14,18"/>
+
+                                <Label
+                                    Grid.Column="1"
+                                    Text="{Binding ScheduleText}"
+                                    FontSize="14"
+                                    TextColor="{DynamicResource AppText}"
+                                    LineBreakMode="WordWrap"
+                                    VerticalOptions="Center"/>
+
+                            </Grid>
+
+                            <!-- Archive status and restore button -->
+
+                            <Grid Grid.Row="3"
+                                  ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="12">
+
+                                <HorizontalStackLayout
+                                    Spacing="8"
+                                    VerticalOptions="Center">
+
+                                    <Path
+                                        WidthRequest="16"
+                                        HeightRequest="16"
+                                        Aspect="Uniform"
+                                        Stroke="{DynamicResource AppMutedBrush}"
+                                        StrokeThickness="1.5"
+                                        VerticalOptions="Center"
+                                        Data="M 2,3 H 22 V 8 H 2 Z
+                                              M 4,8 V 22 H 20 V 8
+                                              M 9,13 H 15"/>
+
+                                    <Label
+                                        Text="Archived"
+                                        FontSize="13"
+                                        TextColor="{DynamicResource AppMuted}"
+                                        VerticalOptions="Center"/>
+
+                                </HorizontalStackLayout>
+
+                                <!-- Restore button -->
+
+                                <Grid Grid.Column="1">
+
+                                    <Button
+                                        Text="Restore"
+                                        Padding="34,6,12,6"
+                                        HeightRequest="44"
+                                        HorizontalOptions="Fill"
+                                        BackgroundColor="{DynamicResource AppBackground}"
+                                        TextColor="{DynamicResource AppAccentForeground}"
+                                        BorderColor="{DynamicResource AppBorder}"
+                                        CommandParameter="{Binding Habit}"
+                                        Clicked="OnRestoreClicked"/>
+
+                                    <Path
+                                        WidthRequest="16"
+                                        HeightRequest="16"
+                                        Aspect="Uniform"
+                                        Stroke="{DynamicResource AppAccentForegroundBrush}"
+                                        StrokeThickness="1.5"
+                                        HorizontalOptions="Start"
+                                        VerticalOptions="Center"
+                                        Margin="12,0,0,0"
+                                        InputTransparent="True"
+                                        Data="M 2,3 H 22 V 8 H 2 Z
+                                              M 4,8 V 22 H 20 V 8
+                                              M 12,19 V 11
+                                              M 8,15 L 12,11 L 16,15"/>
+
+                                </Grid>
+
+                            </Grid>
+
+                        </Grid>
+
+                    </Border>
+
+                </DataTemplate>
+
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+        <!-- Accent picker overlay -->
+
+        <Grid x:Name="AccentPickerOverlay"
+              Grid.RowSpan="2"
+              IsVisible="False"
+              ZIndex="100">
+
+            <BoxView
+                Color="Transparent"
+                BackgroundColor="Transparent">
+
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Tapped="OnAccentPickerDismissed"/>
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <Border
+                Margin="20,6,20,0"
+                Padding="16"
+                HorizontalOptions="Fill"
+                VerticalOptions="Start"
+                BackgroundColor="{DynamicResource AppSurface}"
+                Stroke="{DynamicResource AppBorderBrush}"
+                StrokeThickness="1">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <Label
+                            Text="Accent color"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            TextColor="{DynamicResource AppText}"
+                            VerticalOptions="Center"/>
+
+                        <Button
+                            Grid.Column="1"
+                            Style="{StaticResource AccentCircleStyle}"
+                            Text="×"
+                            FontSize="22"
+                            FontAttributes="None"
+                            TextColor="{DynamicResource AppMuted}"
+                            BackgroundColor="Transparent"
+                            BorderWidth="0"
+                            WidthRequest="28"
+                            HeightRequest="28"
+                            MinimumWidthRequest="28"
+                            MinimumHeightRequest="28"
+                            SemanticProperties.Description="Close"
+                            Clicked="OnAccentPickerCloseClicked"/>
+
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*,*,*,*"
+                          ColumnSpacing="8">
+
+                        <Button
+                            x:Name="WhiteAccentButton"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchWhite}"
+                            TextColor="{DynamicResource AppSwatchWhiteText}"
+                            CommandParameter="White"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="BlackAccentButton"
+                            Grid.Column="1"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchBlack}"
+                            TextColor="{DynamicResource AppSwatchBlackText}"
+                            CommandParameter="Black"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="PurpleAccentButton"
+                            Grid.Column="2"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchPurple}"
+                            TextColor="{DynamicResource AppSwatchPurpleText}"
+                            CommandParameter="Purple"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="EmeraldAccentButton"
+                            Grid.Column="3"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchEmerald}"
+                            TextColor="{DynamicResource AppSwatchEmeraldText}"
+                            CommandParameter="Emerald"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="AmberAccentButton"
+                            Grid.Column="4"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchAmber}"
+                            TextColor="{DynamicResource AppSwatchAmberText}"
+                            CommandParameter="Amber"
+                            Clicked="OnAccentSelected"/>
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </Grid>
+
+        <!-- Restore confirmation overlay -->
+
+        <Grid x:Name="RestoreOverlay"
+              Grid.RowSpan="2"
+              IsVisible="False"
+              ZIndex="101">
+
+            <BoxView
+                Color="Transparent"
+                BackgroundColor="Transparent">
+
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Tapped="OnRestoreDismissed"/>
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <Border
+                Margin="20,6,20,0"
+                Padding="16"
+                HorizontalOptions="Fill"
+                VerticalOptions="Start"
+                BackgroundColor="{DynamicResource AppSurface}"
+                Stroke="{DynamicResource AppBorderBrush}"
+                StrokeThickness="1">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <Label
+                        Text="Restore habit?"
+                        FontSize="20"
+                        FontAttributes="Bold"
+                        TextColor="{DynamicResource AppText}"/>
+
+                    <Label
+                        x:Name="RestoreMessage"
+                        FontSize="14"
+                        TextColor="{DynamicResource AppText}"/>
+
+                    <Grid ColumnDefinitions="*,*"
                           ColumnSpacing="12">
 
-                        <VerticalStackLayout Spacing="4">
-
-                            <Label
-                                Text="{Binding Name}"
-                                FontSize="20"
-                                FontAttributes="Bold" />
-
-                            <Label
-                                Text="{Binding Description}"
-                                FontSize="14" />
-
-                        </VerticalStackLayout>
+                        <Button
+                            Text="Cancel"
+                            HeightRequest="44"
+                            HorizontalOptions="Fill"
+                            BackgroundColor="{DynamicResource AppBackground}"
+                            TextColor="{DynamicResource AppText}"
+                            BorderColor="{DynamicResource AppBorder}"
+                            Clicked="OnRestoreCancelClicked"/>
 
                         <Button
                             Grid.Column="1"
                             Text="Restore"
-                            Clicked="OnRestoreClicked"
-                            CommandParameter="{Binding .}"
-                            VerticalOptions="Center" />
+                            HeightRequest="44"
+                            HorizontalOptions="Fill"
+                            Clicked="OnRestoreConfirmedClicked"/>
 
                     </Grid>
 
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+                </VerticalStackLayout>
 
-        </CollectionView>
+            </Border>
+
+        </Grid>
 
     </Grid>
 

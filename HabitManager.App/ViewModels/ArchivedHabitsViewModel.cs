@@ -8,7 +8,10 @@ public class ArchivedHabitsViewModel
 {
     private readonly HabitService _habitService;
 
-    public ObservableCollection<Habit> Habits { get; } = [];
+    public ObservableCollection<HabitListItemViewModel> Habits
+    {
+        get;
+    } = [];
 
     public ArchivedHabitsViewModel(HabitService habitService)
     {
@@ -23,7 +26,7 @@ public class ArchivedHabitsViewModel
         {
             if (habit.Status == HabitStatus.Archived)
             {
-                Habits.Add(habit);
+                Habits.Add(new HabitListItemViewModel(habit));
             }
         }
     }
@@ -33,7 +36,7 @@ public class ArchivedHabitsViewModel
         await _habitService.SetArchivedAsync(habit.Id, false);
         Refresh();
     }
-    
+
     public async Task LoadAsync()
     {
         await _habitService.InitializeAsync();

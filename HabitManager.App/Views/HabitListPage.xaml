@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -7,15 +7,125 @@
     xmlns:controls="using:HabitManager.App.Controls"
     x:Class="HabitManager.App.Views.HabitListPage"
     x:DataType="viewModels:HabitListViewModel"
-    Title="MyHabits">
-    
-    <ContentPage.ToolbarItems>
-        <controls:ThemeToolbarItem />
-    </ContentPage.ToolbarItems>
+    Title="MyHabits"
+    Shell.BackgroundColor="{DynamicResource AppBackground}"
+    Shell.ForegroundColor="{DynamicResource AppText}"
+    Shell.TitleColor="{DynamicResource AppText}">
+
+    <ContentPage.Resources>
+
+        <Style x:Key="AccentCircleStyle"
+               TargetType="Button">
+
+            <Setter Property="WidthRequest" Value="40" />
+            <Setter Property="HeightRequest" Value="40" />
+
+            <Setter Property="MinimumWidthRequest" Value="40" />
+            <Setter Property="MinimumHeightRequest" Value="40" />
+
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="BorderColor" Value="#888888" />
+
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontAttributes" Value="Bold" />
+
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Shell.TitleView>
+
+        <Grid
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="8"
+            HorizontalOptions="Fill"
+            VerticalOptions="Center">
+
+            <Label
+                Text="MyHabits"
+                FontSize="20"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}"
+                VerticalOptions="Center"
+                Margin="20,0,0,0"/>
+
+            <HorizontalStackLayout
+                Grid.Column="1"
+                Spacing="0"
+                HorizontalOptions="End"
+                VerticalOptions="Center">
+
+                <!-- Accent color -->
+
+                <Grid
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    SemanticProperties.Description="Accent color">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnAccentPickerClicked" />
+                    </Grid.GestureRecognizers>
+
+                    <Border
+                        x:Name="CurrentAccentCircle"
+                        WidthRequest="28"
+                        HeightRequest="28"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        BackgroundColor="{DynamicResource AppAccent}"
+                        Stroke="#888888"
+                        StrokeThickness="1"
+                        InputTransparent="True">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
+
+                    </Border>
+
+                </Grid>
+
+                <!-- Light / Dark theme -->
+
+                <ImageButton
+                    Style="{StaticResource NavigationIconStyle}"
+                    Source="{AppThemeBinding
+                        Light=nav_bulb_on.png,
+                        Dark=nav_bulb_off.png}"
+                    SemanticProperties.Description="Change theme"
+                    Clicked="OnThemeClicked" />
+                
+                <ImageButton
+                    Style="{StaticResource NavigationIconStyle}"
+                    Source="{AppThemeBinding
+                        Light=nav_profile_light.png,
+                        Dark=nav_profile_dark.png}"
+                    SemanticProperties.Description="Profile"
+                    Clicked="OnProfileClicked"/>
+
+                <!-- Sign out -->
+
+                <ImageButton
+                    Style="{StaticResource NavigationIconStyle}"
+                    Source="{AppThemeBinding
+                        Light=nav_logout_light.png,
+                        Dark=nav_logout_dark.png}"
+                    SemanticProperties.Description="Sign out"
+                    Clicked="OnSignOutClicked" />
+
+            </HorizontalStackLayout>
+
+        </Grid>
+
+    </Shell.TitleView>
 
     <Grid
         x:Name="PageLayout"
-        Padding="20"
+        Padding="20,20,20,0"
         RowDefinitions="Auto,*"
         RowSpacing="20"
         SizeChanged="OnPageLayoutSizeChanged">
@@ -29,7 +139,7 @@
 
             <Label
                 x:Name="HabitsHeading"
-                Text= "My habits"
+                Text="My habits"
                 FontSize="26"
                 FontAttributes="Bold"
                 VerticalOptions="Center" />
@@ -47,6 +157,9 @@
 
                 <Button
                     Text="Archive"
+                    BackgroundColor="{DynamicResource AppBackground}"
+                    TextColor="{DynamicResource AppAccentForeground}"
+                    BorderColor="{DynamicResource AppBorder}"
                     Clicked="OnArchivedHabitsClicked" />
 
             </HorizontalStackLayout>
@@ -69,6 +182,7 @@
             </CollectionView.ItemsLayout>
 
             <CollectionView.ItemTemplate>
+
                 <DataTemplate
                     x:DataType="viewModels:HabitListItemViewModel">
 
@@ -76,12 +190,11 @@
                         Padding="18"
                         MinimumHeightRequest="150"
                         StrokeThickness="1"
-                        Stroke="{AppThemeBinding Light=#E3DFED,
-                                                 Dark=#45404F}"
-                        BackgroundColor="{AppThemeBinding Light=#F8F6FC,
-                                                          Dark=#25222D}">
+                        Stroke="{DynamicResource AppBorderBrush}"
+                        BackgroundColor="{DynamicResource AppSurface}">
 
                         <Border.GestureRecognizers>
+
                             <TapGestureRecognizer
                                 Tapped="OnHabitTapped"
                                 CommandParameter="{Binding .}" />
@@ -89,8 +202,9 @@
                             <PointerGestureRecognizer
                                 PointerEntered="OnHabitPointerEntered"
                                 PointerExited="OnHabitPointerExited" />
+
                         </Border.GestureRecognizers>
-                        
+
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="12" />
                         </Border.StrokeShape>
@@ -99,44 +213,346 @@
                             RowDefinitions="Auto,*,Auto,Auto"
                             RowSpacing="10">
 
-                            <Label
-                                Text="{Binding Name}"
-                                FontSize="20"
-                                FontAttributes="Bold"
-                                LineBreakMode="TailTruncation"
-                                MaxLines="2" />
+                            <!-- Habit name -->
+
+                            <Grid
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="10">
+
+                                <Label
+                                    Text="{Binding Name}"
+                                    FontSize="20"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppAccentForeground}"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="2"
+                                    VerticalOptions="Center" />
+
+                                <Label
+                                    Grid.Column="1"
+                                    Text="›"
+                                    FontSize="26"
+                                    TextColor="{DynamicResource AppMuted}"
+                                    VerticalOptions="Center" />
+
+                            </Grid>
+
+                            <!-- Description -->
 
                             <Label
                                 Grid.Row="1"
                                 Text="{Binding Description}"
                                 FontSize="14"
                                 LineBreakMode="TailTruncation"
-                                MaxLines="3"
-                                TextColor="{AppThemeBinding Light=#625C70,
-                                                            Dark=#C6C0D1}" />
+                                MaxLines="2"
+                                TextColor="{DynamicResource AppMuted}" />
 
-                            <Label
+                            <!-- Schedule -->
+
+                            <Grid
                                 Grid.Row="2"
-                                Text="{Binding ScheduleText}"
-                                FontSize="14"
-                                LineBreakMode="WordWrap" />
-                            
-                            <Label
+                                ColumnDefinitions="18,*"
+                                ColumnSpacing="8">
+
+                                <Path
+                                    WidthRequest="16"
+                                    HeightRequest="16"
+                                    Aspect="Uniform"
+                                    Stroke="{DynamicResource AppMutedBrush}"
+                                    StrokeThickness="1.5"
+                                    VerticalOptions="Center"
+                                    Data="M 3,5 L 21,5 L 21,22 L 3,22 Z
+                              M 3,10 L 21,10
+                              M 7,2 L 7,7
+                              M 17,2 L 17,7
+                              M 7,14 L 9,14
+                              M 12,14 L 14,14
+                              M 17,14 L 19,14
+                              M 7,18 L 9,18
+                              M 12,18 L 14,18" />
+
+                                <Label
+                                    Grid.Column="1"
+                                    Text="{Binding ScheduleText}"
+                                    FontSize="14"
+                                    TextColor="{DynamicResource AppText}"
+                                    LineBreakMode="WordWrap"
+                                    VerticalOptions="Center" />
+
+                            </Grid>
+
+                            <!-- Completion status -->
+
+                            <HorizontalStackLayout
                                 Grid.Row="3"
-                                Text="{Binding CompletionText}"
-                                FontSize="13"
-                                FontAttributes="Bold"
-                                TextColor="{AppThemeBinding Light=#51416D,
-                                                            Dark=#C7B5ED}" />
+                                Spacing="8">
+
+                                <Border
+                                    WidthRequest="8"
+                                    HeightRequest="8"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{DynamicResource AppMuted}"
+                                    VerticalOptions="Center">
+
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="4" />
+                                    </Border.StrokeShape>
+
+                                    <Border.Triggers>
+
+                                        <DataTrigger
+                                            TargetType="Border"
+                                            Binding="{Binding IsCompletedToday}"
+                                            Value="True">
+
+                                            <Setter
+                                                Property="BackgroundColor"
+                                                Value="{DynamicResource AppSuccess}" />
+
+                                        </DataTrigger>
+
+                                    </Border.Triggers>
+
+                                </Border>
+
+                                <Label
+                                    Text="{Binding CompletionText}"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppMuted}"
+                                    VerticalOptions="Center">
+
+                                    <Label.Triggers>
+
+                                        <DataTrigger
+                                            TargetType="Label"
+                                            Binding="{Binding IsCompletedToday}"
+                                            Value="True">
+
+                                            <Setter
+                                                Property="TextColor"
+                                                Value="{DynamicResource AppSuccess}" />
+
+                                        </DataTrigger>
+
+                                    </Label.Triggers>
+
+                                </Label>
+
+                            </HorizontalStackLayout>
 
                         </Grid>
 
                     </Border>
 
                 </DataTemplate>
+
             </CollectionView.ItemTemplate>
 
         </CollectionView>
+
+        <!-- Accent color picker -->
+
+        <Grid
+            x:Name="AccentPickerOverlay"
+            IsVisible="False"
+            ZIndex="100">
+
+            <!-- Transparent area for dismissing the picker -->
+
+            <BoxView
+                Color="Transparent"
+                BackgroundColor="Transparent">
+
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Tapped="OnAccentPickerDismissed" />
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <!-- Accent color picker -->
+
+            <Border
+                Margin="20,6,20,0"
+                Padding="16"
+                HorizontalOptions="Fill"
+                VerticalOptions="Start"
+                BackgroundColor="{DynamicResource AppSurface}"
+                Stroke="{DynamicResource AppBorderBrush}"
+                StrokeThickness="1">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <!-- Picker header -->
+
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <Label
+                            Text="Accent color"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            TextColor="{DynamicResource AppText}"
+                            VerticalOptions="Center" />
+
+                        <Button
+                            Grid.Column="1"
+                            Style="{StaticResource AccentCircleStyle}"
+                            Text="×"
+                            FontSize="22"
+                            FontAttributes="None"
+                            TextColor="{DynamicResource AppMuted}"
+                            BackgroundColor="Transparent"
+                            BorderWidth="0"
+                            WidthRequest="28"
+                            HeightRequest="28"
+                            MinimumWidthRequest="28"
+                            MinimumHeightRequest="28"
+                            SemanticProperties.Description="Close"
+                            Clicked="OnAccentPickerCloseClicked" />
+
+                    </Grid>
+
+                    <!-- Color circles -->
+
+                    <Grid
+                        ColumnDefinitions="*,*,*,*,*"
+                        ColumnSpacing="8"
+                        HorizontalOptions="Fill">
+
+                        <Button
+                            Grid.Column="0"
+                            x:Name="WhiteAccentButton"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchWhite}"
+                            TextColor="{DynamicResource AppSwatchWhiteText}"
+                            CommandParameter="White"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            Grid.Column="1"
+                            x:Name="BlackAccentButton"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchBlack}"
+                            TextColor="{DynamicResource AppSwatchBlackText}"
+                            CommandParameter="Black"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            Grid.Column="2"
+                            x:Name="PurpleAccentButton"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchPurple}"
+                            TextColor="{DynamicResource AppSwatchPurpleText}"
+                            CommandParameter="Purple"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            Grid.Column="3"
+                            x:Name="EmeraldAccentButton"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchEmerald}"
+                            TextColor="{DynamicResource AppSwatchEmeraldText}"
+                            CommandParameter="Emerald"
+                            Clicked="OnAccentSelected" />
+
+                        <Button
+                            Grid.Column="4"
+                            x:Name="AmberAccentButton"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchAmber}"
+                            TextColor="{DynamicResource AppSwatchAmberText}"
+                            CommandParameter="Amber"
+                            Clicked="OnAccentSelected" />
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </Grid>
+
+        <!-- Sign out confirmation -->
+
+        <Grid
+            x:Name="SignOutOverlay"
+            IsVisible="False"
+            ZIndex="101">
+
+            <BoxView
+                Color="Transparent"
+                BackgroundColor="Transparent">
+
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Tapped="OnSignOutDismissed" />
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <Border
+                Margin="20,6,20,0"
+                Padding="16"
+                HorizontalOptions="Fill"
+                VerticalOptions="Start"
+                BackgroundColor="{DynamicResource AppSurface}"
+                Stroke="{DynamicResource AppBorderBrush}"
+                StrokeThickness="1">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <Label
+                        Text="Sign out"
+                        FontSize="20"
+                        FontAttributes="Bold"
+                        TextColor="{DynamicResource AppText}" />
+
+                    <Label
+                        Text="Are you sure you want to sign out?"
+                        FontSize="14"
+                        TextColor="{DynamicResource AppText}" />
+
+                    <Label
+                        Text="Pending changes stay on this device for this account."
+                        FontSize="12"
+                        TextColor="{DynamicResource AppMuted}" />
+
+                    <Grid
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="12">
+
+                        <Button
+                            Text="Cancel"
+                            HeightRequest="44"
+                            HorizontalOptions="Fill"
+                            BackgroundColor="{DynamicResource AppBackground}"
+                            TextColor="{DynamicResource AppText}"
+                            BorderColor="{DynamicResource AppBorder}"
+                            Clicked="OnSignOutCancelClicked" />
+
+                        <Button
+                            Grid.Column="1"
+                            Text="Sign out"
+                            HeightRequest="44"
+                            HorizontalOptions="Fill"
+                            Clicked="OnSignOutConfirmedClicked" />
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </Grid>
 
     </Grid>
 

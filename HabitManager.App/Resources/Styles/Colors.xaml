@@ -51,6 +51,8 @@
     <Color x:Key="AppBorder">#DDDDDD</Color>
     <Color x:Key="AppSuccess">#15803D</Color>
     <Color x:Key="AppDanger">#DC2626</Color>
+    <Color x:Key="AppWarning">#D97706</Color>
+    <Color x:Key="AppInfo">#2563EB</Color>
 
     <!-- Application accent colors -->
 
@@ -60,7 +62,24 @@
     <Color x:Key="AppAccentBorder">#5125D0</Color>
     <Color x:Key="AppAccentHover">#4323B0</Color>
     <Color x:Key="AppAccentPressed">#351B8C</Color>
+    <Color x:Key="AppSurfaceHover">#EEEEEE</Color>
+
+    <SolidColorBrush
+        x:Key="AppMutedBrush"
+        Color="{StaticResource AppMuted}" />
 
     <SolidColorBrush x:Key="AppBorderBrush"
                      Color="{StaticResource AppBorder}" />
+    
+    <SolidColorBrush
+        x:Key="AppAccentForegroundBrush"
+        Color="{StaticResource AppAccentForeground}" />
+    
+    <SolidColorBrush
+        x:Key="AppAccentTextBrush"
+        Color="{StaticResource AppAccentText}" />
+
+    <SolidColorBrush
+        x:Key="AppAccentBorderBrush"
+        Color="{StaticResource AppAccentBorder}" />
 </ResourceDictionary>

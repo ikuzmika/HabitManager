@@ -12,6 +12,7 @@ public class HabitEditViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public HabitScheduleViewModel Schedule { get; }
+
     public string Name { get; set; }
 
     public string? Description { get; set; }
@@ -26,12 +27,43 @@ public class HabitEditViewModel : INotifyPropertyChanged
         _habitService = habitService;
 
         Schedule = new HabitScheduleViewModel(habit.Schedule);
+
         Name = habit.Name;
         Description = habit.Description;
     }
 
     public async Task<bool> SaveAsync()
     {
+        ClearError();
+
+        Habit? currentHabit = _habitService.Habits
+            .FirstOrDefault(habit => habit.Id == _habit.Id);
+
+        if (currentHabit is null)
+        {
+            SetError("This habit is no longer available.");
+            return false;
+        }
+
+        if (currentHabit.Status != HabitStatus.Active)
+        {
+            SetError("Archived habits cannot be edited.");
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            SetError("Habit name is required.");
+            return false;
+        }
+
+        if (!Schedule.IsDaily &&
+            !Schedule.Days.Any(day => day.IsSelected))
+        {
+            SetError("Select at least one day.");
+            return false;
+        }
+
         try
         {
             HabitSchedule schedule = Schedule.Build();
@@ -42,7 +74,6 @@ public class HabitEditViewModel : INotifyPropertyChanged
                 Description,
                 schedule);
 
-            SetError("");
             return true;
         }
         catch (Exception exception)
@@ -52,8 +83,18 @@ public class HabitEditViewModel : INotifyPropertyChanged
         }
     }
 
+    public void ClearError()
+    {
+        SetError(string.Empty);
+    }
+
     private void SetError(string message)
     {
+        if (ErrorMessage == message)
+        {
+            return;
+        }
+
         ErrorMessage = message;
 
         PropertyChanged?.Invoke(

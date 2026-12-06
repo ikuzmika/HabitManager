@@ -22,6 +22,54 @@ public class ProfileController(UserManager<ApplicationUser> userManager)
             return Unauthorized();
         }
 
-        return Ok(new UserProfileDto { Nickname = user.Nickname, UserId = user.Id });
+        return Ok(ToDto(user));
+    }
+
+    [HttpPut("me")]
+    public async Task<ActionResult<UserProfileDto>> UpdateMe(
+        UpdateProfileRequest request)
+    {
+        var user = await userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        string nickname = request.Nickname.Trim();
+
+        if (string.IsNullOrWhiteSpace(nickname))
+        {
+            return BadRequest(new
+            {
+                detail = "Enter a nickname."
+            });
+        }
+
+        user.Nickname = nickname;
+
+        var result = await userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(new
+            {
+                detail = string.Join(
+                    " ",
+                    result.Errors.Select(error => error.Description))
+            });
+        }
+
+        return Ok(ToDto(user));
+    }
+
+    private static UserProfileDto ToDto(ApplicationUser user)
+    {
+        return new UserProfileDto
+        {
+            UserId = user.Id,
+            Nickname = user.Nickname,
+            Email = user.Email
+        };
     }
 }

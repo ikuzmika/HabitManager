@@ -15,36 +15,75 @@ public sealed class SyncApiException(HttpStatusCode status, string message) : Ex
 public partial class HabitApiClient
 {
     private const string SessionKey = "habitmanager.offline.session.v1";
-    private sealed record SavedSession(string UserId, string Nickname, string Token, string Server);
+    private sealed record SavedSession(
+        string UserId,
+        string Nickname,
+        string Token,
+        string Server,
+        string? Email = null);
 
     // Call only after LoginAsync has validated /api/profile/me and set Authorization.
     public async Task RememberOfflineSessionAsync(string nickname)
     {
-        var token = _httpClient.DefaultRequestHeaders.Authorization?.Parameter;
-        if (string.IsNullOrWhiteSpace(CurrentUserId) || string.IsNullOrWhiteSpace(token))
-            throw new InvalidOperationException("Sign in before saving a session.");
-        await SecureStorage.Default.SetAsync(SessionKey, JsonSerializer.Serialize(
-            new SavedSession(CurrentUserId, nickname, token, _httpClient.BaseAddress!.AbsoluteUri)));
+        var token =
+            _httpClient.DefaultRequestHeaders.Authorization?.Parameter;
+
+        if (string.IsNullOrWhiteSpace(CurrentUserId) ||
+            string.IsNullOrWhiteSpace(token))
+        {
+            throw new InvalidOperationException(
+                "Sign in before saving a session.");
+        }
+
+        await SecureStorage.Default.SetAsync(
+            SessionKey,
+            JsonSerializer.Serialize(
+                new SavedSession(
+                    CurrentUserId,
+                    nickname,
+                    token,
+                    _httpClient.BaseAddress!.AbsoluteUri,
+                    CurrentEmail)));
     }
 
     // Returns null when this installation has no previous signed-in account.
     public async Task<string?> ResumeOfflineSessionAsync()
     {
         var text = await SecureStorage.Default.GetAsync(SessionKey);
-        if (text is null) return null;
-        var session = JsonSerializer.Deserialize<SavedSession>(text);
-        if (session is null || session.Server != _httpClient.BaseAddress?.AbsoluteUri ||
-            string.IsNullOrWhiteSpace(session.UserId) || string.IsNullOrWhiteSpace(session.Token))
+
+        if (text is null)
+        {
             return null;
+        }
+
+        var session = JsonSerializer.Deserialize<SavedSession>(text);
+
+        if (session is null ||
+            session.Server != _httpClient.BaseAddress?.AbsoluteUri ||
+            string.IsNullOrWhiteSpace(session.UserId) ||
+            string.IsNullOrWhiteSpace(session.Token))
+        {
+            return null;
+        }
+
         CurrentUserId = session.UserId;
-        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.Token);
+        CurrentNickname = session.Nickname;
+        CurrentEmail = session.Email;
+
+        _httpClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", session.Token);
+
         return session.Nickname;
     }
 
     public void ForgetOfflineSession()
     {
         SecureStorage.Default.Remove(SessionKey);
+
         CurrentUserId = null;
+        CurrentNickname = null;
+        CurrentEmail = null;
+
         _httpClient.DefaultRequestHeaders.Authorization = null;
     }
 

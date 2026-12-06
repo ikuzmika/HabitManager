@@ -1,0 +1,591 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="HabitManager.App.LoginPage"
+    Title="Sign in"
+    BackgroundColor="{DynamicResource AppBackground}">
+
+    <ContentPage.Resources>
+
+        <Style x:Key="AccentCircleStyle"
+               TargetType="Button">
+
+            <Setter Property="WidthRequest" Value="40"/>
+            <Setter Property="HeightRequest" Value="40"/>
+            <Setter Property="MinimumWidthRequest" Value="40"/>
+            <Setter Property="MinimumHeightRequest" Value="40"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="BorderWidth" Value="1"/>
+            <Setter Property="BorderColor" Value="#888888"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="HorizontalOptions" Value="Center"/>
+
+        </Style>
+
+        <Style x:Key="LoginFieldStyle"
+               TargetType="Border">
+
+            <Setter Property="BackgroundColor"
+                    Value="{DynamicResource AppBackground}"/>
+
+            <Setter Property="Stroke"
+                    Value="{DynamicResource AppBorderBrush}"/>
+
+            <Setter Property="StrokeThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,4"/>
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid
+        RowDefinitions="Auto,*,Auto"
+        RowSpacing="0">
+
+        <!-- Navigation bar -->
+
+        <Grid
+            Grid.Row="0"
+            Padding="16,4"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="8">
+
+            <Label
+                Text="MyHabits"
+                FontSize="20"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}"
+                VerticalOptions="Center"/>
+
+            <HorizontalStackLayout
+                Grid.Column="1"
+                Spacing="0"
+                VerticalOptions="Center">
+
+                <!-- Current accent -->
+
+                <Grid
+                    WidthRequest="44"
+                    HeightRequest="44">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnAccentPickerClicked"/>
+                    </Grid.GestureRecognizers>
+
+                    <Border
+                        WidthRequest="28"
+                        HeightRequest="28"
+                        BackgroundColor="{DynamicResource AppAccent}"
+                        Stroke="#888888"
+                        StrokeThickness="1"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        InputTransparent="True">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14"/>
+                        </Border.StrokeShape>
+
+                    </Border>
+
+                </Grid>
+
+                <!-- Theme switch -->
+
+                <ImageButton
+                    Style="{StaticResource NavigationIconStyle}"
+                    Source="{AppThemeBinding
+                        Light=nav_bulb_on.png,
+                        Dark=nav_bulb_off.png}"
+                    SemanticProperties.Description="Switch theme"
+                    Clicked="OnThemeClicked"/>
+
+            </HorizontalStackLayout>
+
+        </Grid>
+
+        <!-- Main content -->
+
+        <ScrollView
+            x:Name="LoginScroll"
+            Grid.Row="1"
+            SizeChanged="OnLoginSizeChanged">
+
+            <Grid
+                x:Name="LoginViewport"
+                Padding="20,24">
+
+                <VerticalStackLayout
+                    x:Name="LoginContent"
+                    MaximumWidthRequest="420"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Spacing="24">
+
+                    <!-- Application branding -->
+
+                    <VerticalStackLayout
+                        Spacing="12"
+                        HorizontalOptions="Fill">
+
+                        <!-- MyHabits icon -->
+
+                        <Border
+                            WidthRequest="72"
+                            HeightRequest="72"
+                            Padding="16"
+                            BackgroundColor="{DynamicResource AppAccent}"
+                            Stroke="{DynamicResource AppAccentBorderBrush}"
+                            StrokeThickness="1"
+                            HorizontalOptions="Center">
+
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="20"/>
+                            </Border.StrokeShape>
+
+                            <Path
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                Aspect="Uniform"
+                                Stroke="{DynamicResource AppAccentTextBrush}"
+                                StrokeThickness="1.8"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                Data="M 3,5 L 5,7 L 9,3
+                                      M 11,6 H 21
+                                      M 3,12 L 5,14 L 9,10
+                                      M 11,13 H 21
+                                      M 3,19 L 5,21 L 9,17
+                                      M 11,20 H 21"/>
+
+                        </Border>
+
+                        <Label
+                            Text="MyHabits"
+                            FontSize="30"
+                            FontAttributes="Bold"
+                            TextColor="{DynamicResource AppAccentForeground}"
+                            HorizontalTextAlignment="Center"/>
+
+                        <Label
+                            Text="Build better habits, one day at a time."
+                            FontSize="14"
+                            TextColor="{DynamicResource AppMuted}"
+                            HorizontalTextAlignment="Center"/>
+
+                    </VerticalStackLayout>
+
+                    <!-- Sign-in card -->
+
+                    <Border
+                        x:Name="LoginCard"
+                        BackgroundColor="{DynamicResource AppSurface}"
+                        Stroke="{DynamicResource AppBorderBrush}"
+                        StrokeThickness="1"
+                        Padding="20">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+
+                        <VerticalStackLayout Spacing="18">
+
+                            <!-- Heading -->
+
+                            <VerticalStackLayout Spacing="4">
+
+                                <Label
+                                    Text="Welcome back"
+                                    FontSize="24"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppText}"/>
+
+                                <Label
+                                    Text="Sign in to your account."
+                                    FontSize="14"
+                                    TextColor="{DynamicResource AppMuted}"/>
+
+                            </VerticalStackLayout>
+
+                            <!-- Email -->
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label
+                                    Text="Email"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppText}"/>
+
+                                <Border
+                                    Style="{StaticResource LoginFieldStyle}">
+
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8"/>
+                                    </Border.StrokeShape>
+
+                                    <Entry
+                                        x:Name="EmailEntry"
+                                        Placeholder="Enter your email"
+                                        Keyboard="Email"
+                                        ReturnType="Next"
+                                        MinimumHeightRequest="44"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{DynamicResource AppText}"
+                                        PlaceholderColor="{DynamicResource AppMuted}"
+                                        TextChanged="OnFormTextChanged"
+                                        Completed="OnEmailCompleted"/>
+
+                                </Border>
+
+                            </VerticalStackLayout>
+
+                            <!-- Password -->
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Label
+                                    Text="Password"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    TextColor="{DynamicResource AppText}"/>
+
+                                <Border
+                                    Style="{StaticResource LoginFieldStyle}">
+
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8"/>
+                                    </Border.StrokeShape>
+
+                                    <Grid
+                                        ColumnDefinitions="*,44"
+                                        ColumnSpacing="4">
+
+                                        <Entry
+                                            x:Name="PasswordEntry"
+                                            Placeholder="Enter your password"
+                                            IsPassword="True"
+                                            IsSpellCheckEnabled="False"
+                                            IsTextPredictionEnabled="False"
+                                            ReturnType="Go"
+                                            MinimumHeightRequest="44"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{DynamicResource AppText}"
+                                            PlaceholderColor="{DynamicResource AppMuted}"
+                                            TextChanged="OnFormTextChanged"
+                                            Completed="OnSignInClicked"/>
+
+                                        <!-- Password visibility -->
+
+                                        <Grid
+                                            Grid.Column="1"
+                                            WidthRequest="44"
+                                            HeightRequest="44">
+
+                                            <Button
+                                                x:Name="PasswordVisibilityButton"
+                                                BackgroundColor="Transparent"
+                                                BorderWidth="0"
+                                                Padding="0"
+                                                HorizontalOptions="Fill"
+                                                VerticalOptions="Fill"
+                                                SemanticProperties.Description="Show password"
+                                                Clicked="OnPasswordVisibilityClicked"/>
+
+                                            <!-- Eye -->
+
+                                            <Path
+                                                x:Name="ShowPasswordIcon"
+                                                WidthRequest="22"
+                                                HeightRequest="22"
+                                                Aspect="Uniform"
+                                                Stroke="{DynamicResource AppMutedBrush}"
+                                                StrokeThickness="1.6"
+                                                StrokeLineCap="Round"
+                                                StrokeLineJoin="Round"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center"
+                                                InputTransparent="True"
+                                                Data="M 2,12
+                                                      C 7,3 17,3 22,12
+                                                      C 17,21 7,21 2,12 Z
+                                                      M 15,12
+                                                      A 3,3 0 1 1 9,12
+                                                      A 3,3 0 1 1 15,12 Z"/>
+
+                                            <!-- Crossed-out eye -->
+
+                                            <Path
+                                                x:Name="HidePasswordIcon"
+                                                IsVisible="False"
+                                                WidthRequest="22"
+                                                HeightRequest="22"
+                                                Aspect="Uniform"
+                                                Stroke="{DynamicResource AppMutedBrush}"
+                                                StrokeThickness="1.6"
+                                                StrokeLineCap="Round"
+                                                StrokeLineJoin="Round"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center"
+                                                InputTransparent="True"
+                                                Data="M 2,12
+                                                      C 7,3 17,3 22,12
+                                                      C 17,21 7,21 2,12 Z
+                                                      M 15,12
+                                                      A 3,3 0 1 1 9,12
+                                                      A 3,3 0 1 1 15,12 Z
+                                                      M 3,3 L 21,21"/>
+
+                                        </Grid>
+
+                                    </Grid>
+
+                                </Border>
+
+                            </VerticalStackLayout>
+
+                            <!-- Validation message -->
+
+                            <Label
+                                x:Name="ErrorLabel"
+                                IsVisible="False"
+                                FontSize="13"
+                                TextColor="{DynamicResource AppDanger}"
+                                LineBreakMode="WordWrap"/>
+
+                            <!-- Sign in -->
+
+                            <Grid>
+
+                                <Button
+                                    x:Name="SignInButton"
+                                    Text="Sign in"
+                                    HeightRequest="44"
+                                    HorizontalOptions="Fill"
+                                    Clicked="OnSignInClicked"/>
+
+                                <Path
+                                    WidthRequest="18"
+                                    HeightRequest="18"
+                                    Margin="14,0,0,0"
+                                    Aspect="Uniform"
+                                    Stroke="{DynamicResource AppAccentTextBrush}"
+                                    StrokeThickness="1.8"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    HorizontalOptions="Start"
+                                    VerticalOptions="Center"
+                                    InputTransparent="True"
+                                    Data="M 14,3 H 20
+                                          V 21 H 14
+                                          M 3,12 H 15
+                                          M 10,7 L 15,12 L 10,17"/>
+
+                            </Grid>
+
+                            <!-- Divider -->
+
+                            <BoxView
+                                HeightRequest="1"
+                                Color="{DynamicResource AppBorder}"
+                                BackgroundColor="{DynamicResource AppBorder}"/>
+
+                            <!-- Registration -->
+
+                            <VerticalStackLayout Spacing="10">
+
+                                <Label
+                                    Text="Don't have an account?"
+                                    FontSize="13"
+                                    TextColor="{DynamicResource AppMuted}"
+                                    HorizontalTextAlignment="Center"/>
+
+                                <Button
+                                    Text="Create an account"
+                                    HeightRequest="44"
+                                    HorizontalOptions="Fill"
+                                    BackgroundColor="{DynamicResource AppBackground}"
+                                    TextColor="{DynamicResource AppAccentForeground}"
+                                    BorderColor="{DynamicResource AppBorder}"
+                                    Clicked="OnRegisterClicked"/>
+
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                </VerticalStackLayout>
+
+            </Grid>
+
+        </ScrollView>
+
+        <!-- Connection status: visible only when unavailable -->
+
+        <Grid
+            x:Name="ConnectionStatus"
+            Grid.Row="2"
+            RowDefinitions="Auto,Auto"
+            IsVisible="False"
+            BackgroundColor="{DynamicResource AppBackground}">
+
+            <BoxView
+                HeightRequest="1"
+                Color="{DynamicResource AppBorder}"
+                BackgroundColor="{DynamicResource AppBorder}"/>
+
+            <HorizontalStackLayout
+                Grid.Row="1"
+                Padding="16,12"
+                Spacing="8"
+                HorizontalOptions="Center">
+
+                <Border
+                    WidthRequest="8"
+                    HeightRequest="8"
+                    StrokeThickness="0"
+                    BackgroundColor="{DynamicResource AppWarning}"
+                    VerticalOptions="Center">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4"/>
+                    </Border.StrokeShape>
+
+                </Border>
+
+                <Label
+                    Text="Server unavailable."
+                    FontSize="12"
+                    TextColor="{DynamicResource AppMuted}"
+                    VerticalOptions="Center"/>
+
+            </HorizontalStackLayout>
+
+        </Grid>
+
+        <!-- Accent picker overlay -->
+
+        <Grid
+            x:Name="AccentPickerOverlay"
+            Grid.RowSpan="3"
+            ZIndex="100"
+            IsVisible="False">
+
+            <BoxView
+                Color="Transparent"
+                BackgroundColor="Transparent">
+
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Tapped="OnAccentPickerDismissed"/>
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <Border
+                Margin="20,56,20,0"
+                Padding="16"
+                BackgroundColor="{DynamicResource AppSurface}"
+                Stroke="{DynamicResource AppBorderBrush}"
+                StrokeThickness="1"
+                VerticalOptions="Start">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <Label
+                            Text="Accent color"
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            TextColor="{DynamicResource AppText}"
+                            VerticalOptions="Center"/>
+
+                        <Button
+                            Grid.Column="1"
+                            Text="×"
+                            FontSize="24"
+                            WidthRequest="36"
+                            HeightRequest="36"
+                            MinimumWidthRequest="36"
+                            MinimumHeightRequest="36"
+                            Padding="0"
+                            BackgroundColor="Transparent"
+                            BorderWidth="0"
+                            TextColor="{DynamicResource AppMuted}"
+                            Clicked="OnAccentPickerCloseClicked"/>
+
+                    </Grid>
+
+                    <Grid
+                        ColumnDefinitions="*,*,*,*,*"
+                        ColumnSpacing="4">
+
+                        <Button
+                            x:Name="WhiteAccentButton"
+                            Grid.Column="0"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchWhite}"
+                            TextColor="{DynamicResource AppSwatchWhiteText}"
+                            CommandParameter="White"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="BlackAccentButton"
+                            Grid.Column="1"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchBlack}"
+                            TextColor="{DynamicResource AppSwatchBlackText}"
+                            CommandParameter="Black"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="PurpleAccentButton"
+                            Grid.Column="2"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchPurple}"
+                            TextColor="{DynamicResource AppSwatchPurpleText}"
+                            CommandParameter="Purple"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="EmeraldAccentButton"
+                            Grid.Column="3"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchEmerald}"
+                            TextColor="{DynamicResource AppSwatchEmeraldText}"
+                            CommandParameter="Emerald"
+                            Clicked="OnAccentSelected"/>
+
+                        <Button
+                            x:Name="AmberAccentButton"
+                            Grid.Column="4"
+                            Style="{StaticResource AccentCircleStyle}"
+                            BackgroundColor="{DynamicResource AppSwatchAmber}"
+                            TextColor="{DynamicResource AppSwatchAmberText}"
+                            CommandParameter="Amber"
+                            Clicked="OnAccentSelected"/>
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

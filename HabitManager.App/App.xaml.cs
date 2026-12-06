@@ -12,7 +12,7 @@ public partial class App : Application
         AppearanceSettings.Initialize(this);
     }
 
-    public static Page NewSignedOutRoot() => new AppShell();
+    public static Page NewSignedOutRoot() => new LoginPage();
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var window = new Window(new LoginPage());

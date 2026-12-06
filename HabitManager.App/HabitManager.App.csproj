@@ -77,4 +77,10 @@
       <ProjectReference Include="..\HabitManager.TestData\HabitManager.TestData.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <MauiXaml Update="LoginPage.xaml">
+        <SubType>Designer</SubType>
+      </MauiXaml>
+    </ItemGroup>
+
 </Project>

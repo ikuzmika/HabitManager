@@ -12,21 +12,15 @@ public class HabitListItemViewModel
     
     public string ScheduleText =>
         HabitScheduleViewModel.Describe(Habit.Schedule);
+    
+    public bool IsCompletedToday =>
+        Habit.IsCompletedOn(
+            DateOnly.FromDateTime(DateTime.Today));
 
-    public string CompletionText
-    {
-        get
-        {
-            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
-
-            if (Habit.IsCompletedOn(today))
-            {
-                return "Completed today";
-            }
-
-            return "Not completed today";
-        }
-    }
+    public string CompletionText =>
+        IsCompletedToday
+            ? "Completed today"
+            : "Not completed today";
 
     public HabitListItemViewModel(Habit habit)
     {

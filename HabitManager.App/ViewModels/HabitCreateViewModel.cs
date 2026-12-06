@@ -10,6 +10,7 @@ public class HabitCreateViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public HabitScheduleViewModel Schedule { get; } = new();
+
     public string Name { get; set; } = string.Empty;
 
     public string? Description { get; set; }
@@ -23,30 +24,57 @@ public class HabitCreateViewModel : INotifyPropertyChanged
 
     public Habit? Create()
     {
+        ClearError();
+
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            SetError("Habit name is required.");
+            return null;
+        }
+
+        if (!Schedule.IsDaily &&
+            !Schedule.Days.Any(day => day.IsSelected))
+        {
+            SetError("Select at least one day.");
+            return null;
+        }
+
         try
         {
             HabitSchedule schedule = Schedule.Build();
 
-            Habit habit = new Habit(_userId, Name, Description);
+            Habit habit = new Habit(
+                _userId,
+                Name,
+                Description);
+
             habit.ChangeSchedule(schedule);
-
-            ErrorMessage = string.Empty;
-
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(ErrorMessage)));
 
             return habit;
         }
         catch (ArgumentException exception)
         {
-            ErrorMessage = exception.Message;
-
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(ErrorMessage)));
-
+            SetError(exception.Message);
             return null;
         }
+    }
+
+    public void ClearError()
+    {
+        SetError(string.Empty);
+    }
+
+    private void SetError(string message)
+    {
+        if (ErrorMessage == message)
+        {
+            return;
+        }
+
+        ErrorMessage = message;
+
+        PropertyChanged?.Invoke(
+            this,
+            new PropertyChangedEventArgs(nameof(ErrorMessage)));
     }
 }

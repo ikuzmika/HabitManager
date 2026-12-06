@@ -84,6 +84,9 @@ public static class AppearanceSettings
 
         SetColor("AppSurface",
             dark ? "#181818" : "#F7F7F7");
+        
+        SetColor("AppSurfaceHover",
+            dark ? "#242424" : "#EEEEEE");
 
         SetColor("AppText",
             dark ? "#FFFFFF" : "#171717");
@@ -99,15 +102,25 @@ public static class AppearanceSettings
 
         SetColor("AppDanger",
             dark ? "#F87171" : "#DC2626");
+        
+        SetColor("AppWarning",
+            dark ? "#FBBF24" : "#D97706");
+        
+        SetColor("AppInfo",
+            dark ? "#60A5FA" : "#2563EB");
 
         resources["AppBorderBrush"] =
             new SolidColorBrush(
                 Color.FromArgb(
                     dark ? "#383838" : "#DDDDDD"));
+        
+        resources["AppMutedBrush"] = new SolidColorBrush(
+            Color.FromArgb(dark ? "#B5B5B5" : "#666666"));
 
         // Accent colors
 
-        var palette = (CurrentAccent, dark) switch
+        AccentPalette GetPalette(string accent) =>
+            (accent, dark) switch
         {
             ("White", false) => new AccentPalette(
                 "#FFFFFF", "#000000", "#333333",
@@ -149,6 +162,21 @@ public static class AppearanceSettings
                 "#5125D0", "#FFFFFF", "#5125D0",
                 "#5125D0", "#4323B0", "#351B8C")
         };
+        
+        var palette = GetPalette(CurrentAccent);
+
+        foreach (var accent in AccentNames)
+        {
+            var swatch = GetPalette(accent);
+
+            SetColor(
+                $"AppSwatch{accent}",
+                swatch.Background);
+
+            SetColor(
+                $"AppSwatch{accent}Text",
+                swatch.Text);
+        }
 
         SetColor("AppAccent", palette.Background);
         SetColor("AppAccentText", palette.Text);
@@ -156,6 +184,15 @@ public static class AppearanceSettings
         SetColor("AppAccentBorder", palette.Border);
         SetColor("AppAccentHover", palette.Hover);
         SetColor("AppAccentPressed", palette.Pressed);
+        
+        resources["AppAccentForegroundBrush"] =
+            new SolidColorBrush(Color.FromArgb(palette.Foreground));
+        
+        resources["AppAccentTextBrush"] =
+            new SolidColorBrush(Color.FromArgb(palette.Text));
+
+        resources["AppAccentBorderBrush"] =
+            new SolidColorBrush(Color.FromArgb(palette.Border));
     }
 
     private sealed record AccentPalette(
